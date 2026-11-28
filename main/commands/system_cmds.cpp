@@ -1,0 +1,264 @@
+#include "system_cmds.hpp"
+#include "registry.hpp"
+#include "managers/system_manager.hpp"
+#include "managers/memory_manager.hpp"
+#include "managers/task_manager.hpp"
+#include "managers/config_manager.hpp"
+#include "managers/time_manager.hpp"
+#include "managers/script_engine.hpp"
+#include "core/output.hpp"
+#include "core/config_defaults.hpp"
+#include "driver/gpio.h"
+#include "driver/i2c.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define printf eshell::print
+
+namespace eshell {
+
+void SystemCommands::register_all() {
+    auto& reg = CommandRegistry::instance();
+    reg.register_command("uptime", "Display system uptime", cmd_uptime);
+    reg.register_command("memory", "Display memory information", cmd_memory);
+    reg.register_command("system", "Display device information", cmd_system);
+    reg.register_command("tasks", "Display FreeRTOS task information", cmd_tasks);
+    reg.register_command("reboot", "Restart the ESP32", cmd_reboot);
+    reg.register_command("gpio", "Control GPIO pins (write/read/toggle)", cmd_gpio);
+    reg.register_command("i2c", "Scan and inspect I2C bus (i2c scan [sda] [scl])", cmd_i2c);
+    reg.register_command("config", "Manage persistent settings (set/get/list/delete)", cmd_config);
+    reg.register_command("time", "Display real-time clock & NTP time", cmd_time);
+    reg.register_command("exec", "Execute script file line by line", cmd_exec);
+}
+
+int SystemCommands::cmd_uptime(int argc, char** argv) {
+    printf("Uptime: %s\r\n", SystemManager::get_uptime_string().c_str());
+    return 0;
+}
+
+int SystemCommands::cmd_memory(int argc, char** argv) {
+    MemoryManager::print_memory_statistics();
+    return 0;
+}
+
+int SystemCommands::cmd_system(int argc, char** argv) {
+    SystemManager::print_system_info();
+    return 0;
+}
+
+int SystemCommands::cmd_tasks(int argc, char** argv) {
+    TaskManager::print_tasks_table();
+    return 0;
+}
+
+int SystemCommands::cmd_reboot(int argc, char** argv) {
+    SystemManager::reboot();
+    return 0;
+}
+
+int SystemCommands::cmd_gpio(int argc, char** argv) {
+    if (argc < 3) {
+        printf("Usage:\r\n");
+        printf("  gpio write <pin> <0|1>  - Set pin output level\r\n");
+        printf("  gpio read <pin>        - Read pin input level\r\n");
+        printf("  gpio toggle <pin>      - Toggle pin output level\r\n");
+        printf("Example (Onboard LED): gpio write 2 1\r\n");
+        return -1;
+    }
+
+    const char* action = argv[1];
+    int pin = atoi(argv[2]);
+
+    if (pin < 0 || pin > 39) {
+        printf("\033[1;31mError: Invalid GPIO pin %d (ESP32 supports 0-39)\033[0m\r\n", pin);
+        return -1;
+    }
+
+    gpio_num_t gpio_pin = (gpio_num_t)pin;
+
+    if (strcmp(action, "write") == 0) {
+        if (argc < 4) {
+            printf("Error: Missing level (0 or 1)\r\n");
+            return -1;
+        }
+        int val = atoi(argv[3]);
+        gpio_reset_pin(gpio_pin);
+        gpio_set_direction(gpio_pin, GPIO_MODE_OUTPUT);
+        gpio_set_level(gpio_pin, val ? 1 : 0);
+        printf("GPIO %d output set to %d\r\n", pin, val ? 1 : 0);
+        return 0;
+    } else if (strcmp(action, "read") == 0) {
+        gpio_reset_pin(gpio_pin);
+        gpio_set_direction(gpio_pin, GPIO_MODE_INPUT);
+        int lvl = gpio_get_level(gpio_pin);
+        printf("GPIO %d input level: %d\r\n", pin, lvl);
+        return 0;
+    } else if (strcmp(action, "toggle") == 0) {
+        gpio_reset_pin(gpio_pin);
+        gpio_set_direction(gpio_pin, GPIO_MODE_INPUT_OUTPUT);
+        int cur = gpio_get_level(gpio_pin);
+        int next = cur ? 0 : 1;
+        gpio_set_level(gpio_pin, next);
+        printf("GPIO %d toggled to %d\r\n", pin, next);
+        return 0;
+    }
+
+    printf("\033[1;31mUnknown action: %s\033[0m\r\n", action);
+    return -1;
+}
+
+int SystemCommands::cmd_i2c(int argc, char** argv) {
+    int def_sda = ConfigManager::get_int("i2c_sda", ESH_DEFAULT_I2C_SDA);
+    int def_scl = ConfigManager::get_int("i2c_scl", ESH_DEFAULT_I2C_SCL);
+
+    if (argc < 2 || strcmp(argv[1], "scan") != 0) {
+        printf("Usage:\r\n");
+        printf("  i2c scan [sda] [scl]  - Scan I2C bus (default SDA=%d, SCL=%d)\r\n", def_sda, def_scl);
+        return -1;
+    }
+
+    int sda = (argc >= 3) ? atoi(argv[2]) : def_sda;
+    int scl = (argc >= 4) ? atoi(argv[3]) : def_scl;
+
+    i2c_config_t conf = {};
+    conf.mode = I2C_MODE_MASTER;
+    conf.sda_io_num = (gpio_num_t)sda;
+    conf.sda_pullup_en = GPIO_PULLUP_ENABLE;
+    conf.scl_io_num = (gpio_num_t)scl;
+    conf.scl_pullup_en = GPIO_PULLUP_ENABLE;
+    conf.master.clk_speed = 100000;
+
+    esp_err_t err = i2c_param_config(I2C_NUM_0, &conf);
+    if (err != ESP_OK) {
+        printf("I2C config error: %s\r\n", esp_err_to_name(err));
+        return -1;
+    }
+
+    err = i2c_driver_install(I2C_NUM_0, conf.mode, 0, 0, 0);
+    if (err != ESP_OK) {
+        printf("I2C install error: %s\r\n", esp_err_to_name(err));
+        return -1;
+    }
+
+    printf("\r\n\033[1;36mScanning I2C Bus (SDA=GPIO%d, SCL=GPIO%d)...\033[0m\r\n", sda, scl);
+    printf("     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\r\n");
+
+    int found_addrs[16];
+    int devices_found = 0;
+    for (int i = 0; i < 128; i += 16) {
+        printf("%02x: ", i);
+        for (int j = 0; j < 16; ++j) {
+            int addr = i + j;
+            if (addr < 3 || addr > 0x77) {
+                printf("   ");
+                continue;
+            }
+
+            i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+            i2c_master_start(cmd);
+            i2c_master_write_byte(cmd, (addr << 1) | I2C_MASTER_WRITE, true);
+            i2c_master_stop(cmd);
+            esp_err_t ret = i2c_master_cmd_begin(I2C_NUM_0, cmd, pdMS_TO_TICKS(15));
+            i2c_cmd_link_delete(cmd);
+
+            if (ret == ESP_OK) {
+                printf("\033[1;32m%02x \033[0m", addr);
+                if (devices_found < 16) {
+                    found_addrs[devices_found] = addr;
+                }
+                devices_found++;
+            } else {
+                printf("-- ");
+            }
+        }
+        printf("\r\n");
+    }
+
+    printf("\r\nTotal %d I2C device(s) found.\r\n", devices_found);
+
+    if (devices_found > 0) {
+        printf("Detected signatures:\r\n");
+        int count = (devices_found > 16) ? 16 : devices_found;
+        for (int k = 0; k < count; ++k) {
+            int addr = found_addrs[k];
+            const char* desc = "Unknown Device";
+            if (addr == 0x3C || addr == 0x3D) desc = "OLED Display (SSD1306/SH1106)";
+            else if (addr == 0x68) desc = "MPU6050 Gyro/Accel or DS3231 RTC";
+            else if (addr == 0x76 || addr == 0x77) desc = "BMP280 / BME280 (Temp/Pressure/Humidity)";
+            else if (addr == 0x27 || addr == 0x3F) desc = "PCF8574 (I2C LCD 1602/2004)";
+            else if (addr == 0x48) desc = "ADS1115 (16-bit ADC)";
+            else if (addr == 0x57) desc = "AT24C32 EEPROM";
+            printf("  - 0x%02X : \033[1;33m%s\033[0m\r\n", addr, desc);
+        }
+    }
+    printf("\r\n");
+
+    i2c_driver_delete(I2C_NUM_0);
+    return 0;
+}
+
+int SystemCommands::cmd_config(int argc, char** argv) {
+    if (argc < 2) {
+        printf("Usage:\r\n");
+        printf("  config set <key> <value>  - Store configuration setting\r\n");
+        printf("  config get <key>          - Retrieve configuration setting\r\n");
+        printf("  config list               - List all stored configuration keys\r\n");
+        printf("  config delete <key>       - Delete configuration key\r\n");
+        return -1;
+    }
+    const char* sub = argv[1];
+    if (strcmp(sub, "set") == 0) {
+        if (argc < 4) {
+            printf("Usage: config set <key> <value>\r\n");
+            return -1;
+        }
+        if (ConfigManager::set(argv[2], argv[3])) {
+            printf("Config '%s' set successfully.\r\n", argv[2]);
+            return 0;
+        }
+        return -1;
+    } else if (strcmp(sub, "get") == 0) {
+        if (argc < 3) {
+            printf("Usage: config get <key>\r\n");
+            return -1;
+        }
+        std::string val;
+        if (ConfigManager::get(argv[2], val)) {
+            printf("%s = %s\r\n", argv[2], val.c_str());
+            return 0;
+        }
+        printf("Key '%s' not found.\r\n", argv[2]);
+        return -1;
+    } else if (strcmp(sub, "list") == 0) {
+        ConfigManager::list_all();
+        return 0;
+    } else if (strcmp(sub, "delete") == 0) {
+        if (argc < 3) {
+            printf("Usage: config delete <key>\r\n");
+            return -1;
+        }
+        if (ConfigManager::remove(argv[2])) {
+            printf("Config '%s' deleted successfully.\r\n", argv[2]);
+            return 0;
+        }
+        return -1;
+    }
+    printf("Unknown config subcommand: %s\r\n", sub);
+    return -1;
+}
+
+int SystemCommands::cmd_time(int argc, char** argv) {
+    TimeManager::print_time();
+    return 0;
+}
+
+int SystemCommands::cmd_exec(int argc, char** argv) {
+    if (argc < 2) {
+        printf("Usage: exec <script_file>\r\n");
+        return -1;
+    }
+    return ScriptEngine::execute_script(argv[1]) ? 0 : -1;
+}
+
+} // namespace eshell

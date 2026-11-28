@@ -1,0 +1,16 @@
+# PlatformIO & Build output
+.pio/
+build/
+*.bin
+*.elf
+*.map
+
+# IDE configurations
+.vscode/
+.idea/
+*.swp
+*.bak
+
+# Temporary / OS files
+.DS_Store
+Thumbs.db

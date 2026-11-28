@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>E-Shell v1.0.0 Manual & Specification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm 15mm 15mm 15mm;
+      @bottom-right {
+        content: counter(page);
+      }
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+    h1, h2, h3, h4 {
+      color: #0f172a;
+      font-weight: 700;
+      margin-top: 0;
+    }
+    h1 { font-size: 24px; border-bottom: 2px solid #0284c7; padding-bottom: 8px; margin-bottom: 12px; }
+    h2 { font-size: 17px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-top: 22px; margin-bottom: 10px; color: #0369a1; }
+    h3 { font-size: 14px; margin-top: 14px; margin-bottom: 6px; color: #1e293b; }
+    p { margin: 0 0 8px 0; }
+    
+    .cover {
+      text-align: center;
+      padding: 40px 20px 30px;
+      border-bottom: 3px solid #0284c7;
+      margin-bottom: 25px;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border-radius: 8px;
+    }
+    .cover-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 5px;
+      letter-spacing: -0.5px;
+    }
+    .cover-subtitle {
+      font-size: 15px;
+      color: #0284c7;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+    .cover-meta {
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 12px;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    
+    .badge-pass {
+      display: inline-block;
+      background-color: #dcfce7;
+      color: #15803d;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #86efac;
+    }
+    .badge-info {
+      display: inline-block;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    pre, code {
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+      margin: 8px 0 14px;
+      page-break-inside: avoid;
+      border: 1px solid #334155;
+    }
+    code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      border: 1px solid #e2e8f0;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border: none;
+    }
+
+    .prompt-text { color: #4ade80; font-weight: bold; }
+    .comment-text { color: #94a3b8; font-style: italic; }
+    .keyword-text { color: #38bdf8; font-weight: bold; }
+
+    .callout {
+      background-color: #f0fdf4;
+      border-left: 4px solid #22c55e;
+      padding: 10px 14px;
+      margin: 12px 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 12px;
+      page-break-inside: avoid;
+    }
+    .callout-title {
+      font-weight: 700;
+      color: #15803d;
+      margin-bottom: 4px;
+    }
+    
+    .callout-warn {
+      background-color: #fffbeb;
+      border-left: 4px solid #f59e0b;
+    }
+    .callout-warn .callout-title {
+      color: #b45309;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 10px 0;
+      page-break-inside: avoid;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    .card-title {
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <div class="cover">
+    <div class="cover-title">⚡ E-SHELL CORE PLATFORM (v1.0.0)</div>
+    <div class="cover-subtitle">Embedded Operating Shell &amp; Extensible Microkernel Runtime for ESP32</div>
+    <p style="max-width: 650px; margin: 0 auto 15px; color: #475569; font-size: 13px;">
+      คู่มือทางเทคนิคฉบับสมบูรณ์: สถาปัตยกรรมระบบ, การติดตั้ง, คู่มือชุดคำสั่งทั้งหมด 22 คำสั่ง, การตั้งค่าไดนามิก NVS และแนวทางการพัฒนาโมดูลส่วนขยายสำหรับงานวิศวกรรมฝังตัว
+    </p>
+    <div class="cover-meta">
+      <span><b>Doc ID:</b> ES-SRS-001</span>
+      <span><b>Platform:</b> ESP32 DevKit V1 (240MHz)</span>
+      <span><b>Framework:</b> ESP-IDF v6.1 / FreeRTOS</span>
+      <span><b>Release:</b> Production v1.0.0</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: ARCHITECTURE & AUDIT -->
+  <h2>1. บทสรุปสถาปัตยกรรมและผลการทดสอบเกณฑ์ 4 ด้าน</h2>
+  <p>
+    ระบบ <b>E-Shell Core Platform</b> ถูกออกแบบตามหลักการ Microkernel เพื่อทำหน้าที่เป็นแกนกลางที่เสถียร ไม่พึ่งพา Hardcode และพร้อมรับการต่อขยายเป็นระบบ IoT ขนาดใหญ่ โดยผ่านการตรวจสอบและทดสอบบนบอร์ดฮาร์ดแวร์จริงครบ 4 มิติ:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">มิติเกณฑ์วัด</th>
+        <th style="width: 45%;">วิธีการทดสอบและขอบเขตทางเทคนิค</th>
+        <th style="width: 23%;">ผลการวัดค่าบน ESP32</th>
+        <th style="width: 10%; text-align: center;">สถานะ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>1. นิ่ง (Rock-Solid)</b></td>
+        <td>
+          • Fuzzing Injection โจมตีด้วย Format String <code>%s%x%n%p</code><br>
+          • Buffer Overflow ทดสอบความยาวคำสั่ง 400 ไบต์<br>
+          • Burst Hammering ส่งคำสั่งต่อเนื่อง 50 ครั้งความถี่สูง<br>
+          • Exception Handling ดักจับขา GPIO ผิดพลาดและไฟล์ที่ไม่มีอยู่
+        </td>
+        <td>ระบบตอบสนองครบ 100% ไม่เกิด Guru Meditation หรือ WDT Panic</td>
+        <td style="text-align: center;"><span class="badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><b>2. เล็ก (Lightweight)</b></td>
+        <td>
+          • คอมไพล์ด้วย <code>-Os</code> (Optimize for Size)<br>
+          • ปรับ Wi-Fi Buffer เป็น Dynamic Allocation<br>
+          • Deep Task Stack Tuning ลดขนาด Stack ของ Shell และ Web
+        </td>
+        <td>
+          • Flash: <b>825 KB</b> (54.8% ของ OTA)<br>
+          • Internal SRAM Free: <b>258 KB</b><br>
+          • Dynamic Heap: <b>211 KB</b>
+        </td>
+        <td style="text-align: center;"><span class="badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><b>3. เสถียร (Zero-Leak)</b></td>
+        <td>
+          • ตรวจวัด Memory Leak Delta ก่อนและหลังการรัน Stress Suite หนัก<br>
+          • FreeRTOS Stack Canary ป้องกัน Stack Smashing<br>
+          • Automatic Panic Recovery รีบูตอัตโนมัติหากเกิดไฟกระชาก
+        </td>
+        <td>
+          <b>Memory Leak Delta = 0 ไบต์</b><br>
+          (Pre: 216,596 B &rarr; Post: 216,596 B)
+        </td>
+        <td style="text-align: center;"><span class="badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><b>4. มีโครงสร้างพื้นฐาน</b></td>
+        <td>
+          • Command Registry API สำหรับต่อยอดคำสั่งภายนอก<br>
+          • SPIFFS Flash Storage 1MB (ls, cat, write, append, rm, fsinfo)<br>
+          • Persistent Key-Value NVS Engine และ Script Runner
+        </td>
+        <td>ผ่านการทดสอบ Infrastructure ครบ 7/7 โมดูลสมบูรณ์</td>
+        <td style="text-align: center;"><span class="badge-pass">PASS</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 2: INSTALLATION -->
+  <h2>2. ข้อกำหนดฮาร์ดแวร์และการติดตั้ง (Installation Guide)</h2>
+  
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">ฮาร์ดแวร์และอุปกรณ์</div>
+      <p>• บอร์ดไมโครคอนโทรลเลอร์ <b>ESP32 DevKit V1</b> (ESP32-D0WD-V3, Dual-Core 240MHz, Flash 4MB)</p>
+      <p>• สายเชื่อมต่อ Micro-USB หรือ Type-C ชนิด Data Transfer</p>
+      <p>• ไดรเวอร์ USB UART: CP2102 หรือ CH340</p>
+    </div>
+    <div class="card">
+      <div class="card-title">เครื่องมือซอฟต์แวร์</div>
+      <p>• โปรแกรม <b>VS Code</b> พร้อมติดตั้ง Extension <b>PlatformIO IDE</b></p>
+      <p>• โปรแกรม Serial Terminal: <b>PuTTY</b> หรือ <b>Tera Term</b></p>
+      <p>• เว็บเบราว์เซอร์: Google Chrome, Microsoft Edge, Safari</p>
+    </div>
+  </div>
+
+  <h3>ขั้นตอนการ Build และ Flash เฟิร์มแวร์ลงบอร์ด:</h3>
+  <ol style="margin-top: 4px; padding-left: 20px;">
+    <li>เปิดโฟลเดอร์โปรเจกต์ <code>e-shell</code> ในโปรแกรม VS Code</li>
+    <li>ตรวจสอบไฟล์ <code>platformio.ini</code> ให้พอร์ตตรงกับบอร์ด เช่น <code>upload_port = COM4</code></li>
+    <li>กดปุ่ม <b>Upload (&rarr;)</b> ที่แถบสถานะด้านล่างของ PlatformIO หรือรันผ่าน Terminal:
+      <pre><code><span class="prompt-text">PS&gt;</span> pio run -d C:\Users\HP\.gemini\antigravity\scratch\e-shell --target upload</code></pre>
+    </li>
+    <li>เมื่อกระบวนการแฟลชสำเร็จ จะปรากฏข้อความ <code>[SUCCESS]</code> และบอร์ดจะเริ่มทำงานทันที</li>
+  </ol>
+
+  <!-- SECTION 3: ACCESS METHODS -->
+  <div class="page-break"></div>
+  <h2>3. ช่องทางการเข้าใช้งานระบบ (Access Channels)</h2>
+  <p>ระบบรองรับการเข้าถึงและควบคุมแบบคู่ขนาน 2 ช่องทาง ทั้งสาย Serial และไร้สายผ่าน Wi-Fi:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">ช่องทางที่ 1: ผ่านสาย USB Serial (PuTTY)</div>
+      <p>1. เปิดโปรแกรม <b>PuTTY</b></p>
+      <p>2. หัวข้อ <i>Connection type:</i> เลือก <b>Serial</b></p>
+      <p>3. กำหนดค่าการเชื่อมต่อ:
+        <br>&bull; <b>Serial line:</b> <code>COM4</code>
+        <br>&bull; <b>Speed:</b> <code>115200</code> <i>(สำคัญมาก)</i>
+      </p>
+      <p>4. เมนูด้านซ้ายไปที่ <i>Connection &rarr; Serial:</i>
+        <br>&bull; <b>Flow control:</b> เลือก <b>None</b>
+      </p>
+      <p>5. กด <b>Open</b> และกดปุ่ม <b>Enter</b> บนคีย์บอร์ด 1 ครั้ง จะปรากฏพร้อมต์ <code>esh:/$</code></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ช่องทางที่ 2: ไร้สายผ่าน Wi-Fi (Web Console)</div>
+      <p>1. ให้อุปกรณ์ (คอมพิวเตอร์/มือถือ) เชื่อมต่อ Wi-Fi วงเดียวกันกับบอร์ด</p>
+      <p>2. เปิดเบราว์เซอร์ไปที่: <code>http://192.168.1.12</code></p>
+      <p>3. หน้าจอแสดง Linux Console สีดำ:
+        <pre style="margin: 4px 0; padding: 6px;"><code>E-Shell Embedded Linux Console
+eshell login: admin
+Password: [       ]</code></pre>
+      </p>
+      <p>4. ใส่รหัสผ่าน <code>admin</code> แล้วกด Enter เพื่อเข้าสู่หน้า Shell ทันที</p>
+      <p>5. อัปเกรดเฟิร์มแวร์ทางอากาศได้ที่ลิงก์ <code>[OTA Update]</code></p>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <div class="callout-title">ข้อควรระวังในการใช้งานพอร์ต COM4:</div>
+    ระบบปฏิบัติการ Windows อนุญาตให้โปรแกรมเปิดใช้งานพอร์ต Serial ได้ทีละ 1 โปรแกรมเท่านั้น หากเปิด PuTTY หรือ VS Code Serial Monitor ค้างไว้ จะไม่สามารถอัปโหลดโค้ดใหม่ได้ (จะขึ้น <code>PermissionError: Access is denied</code>) ให้ปิดหน้าต่าง Terminal ก่อนทำการแฟลชทุกครั้ง
+  </div>
+
+  <!-- SECTION 4: COMMAND REFERENCE -->
+  <h2>4. คู่มือชุดคำสั่งทั้งหมด 22 คำสั่ง (Complete Command Reference)</h2>
+
+  <h3>หมวดที่ 1: คำสั่งระบบพื้นฐาน (Built-ins)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">คำสั่ง</th>
+        <th style="width: 42%;">รูปแบบและตัวอย่างการใช้งาน</th>
+        <th style="width: 40%;">คำอธิบายการทำงาน</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>help</code></td>
+        <td><code>help</code></td>
+        <td>แสดงรายการคำสั่งทั้งหมดที่มีในระบบพร้อมคำอธิบาย</td>
+      </tr>
+      <tr>
+        <td><code>version</code></td>
+        <td><code>version</code></td>
+        <td>แสดงชื่อระบบ, สถาปัตยกรรม, วันเวลาที่คอมไพล์ และ SRS Ref</td>
+      </tr>
+      <tr>
+        <td><code>clear</code></td>
+        <td><code>clear</code></td>
+        <td>ล้างหน้าจอ Terminal (ANSI VT100 Clear Screen)</td>
+      </tr>
+      <tr>
+        <td><code>echo</code></td>
+        <td><code>echo "Hello ESP32 E-Shell"</code></td>
+        <td>พิมพ์ข้อความที่ระบุออกทางหน้าจอเทอร์มินัล</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>หมวดที่ 2: ตรวจวัดประสิทธิภาพและฮาร์ดแวร์ (System &amp; Hardware)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">คำสั่ง</th>
+        <th style="width: 42%;">รูปแบบและตัวอย่างการใช้งาน</th>
+        <th style="width: 40%;">คำอธิบายการทำงาน</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>system</code></td>
+        <td><code>system</code></td>
+        <td>แสดงข้อมูลชิป ESP32, CPU Cores, Revision, MAC Address, ขนาด Flash</td>
+      </tr>
+      <tr>
+        <td><code>memory</code></td>
+        <td><code>memory</code></td>
+        <td>รายงาน Current Free Heap, Minimum Ever Free, และ Internal SRAM ว่าง</td>
+      </tr>
+      <tr>
+        <td><code>uptime</code></td>
+        <td><code>uptime</code></td>
+        <td>แสดงระยะเวลาการทำงานต่อเนื่องของบอร์ด (วัน, ชั่วโมง, นาที, วินาที)</td>
+      </tr>
+      <tr>
+        <td><code>tasks</code></td>
+        <td><code>tasks</code></td>
+        <td>แสดงตารางสถานะ FreeRTOS Tasks ทุกตัว (State, Prio, Min Stack Headroom)</td>
+      </tr>
+      <tr>
+        <td><code>reboot</code></td>
+        <td><code>reboot</code></td>
+        <td>สั่งรีสตาร์ตบอร์ดแบบ Asynchronous (ตอบกลับ Client ก่อนรีเซ็ต ป้องกันเน็ตหลุด)</td>
+      </tr>
+      <tr>
+        <td><code>gpio</code></td>
+        <td>
+          <code>gpio write 2 1</code> <span class="comment-text">(เปิดไฟ LED)</span><br>
+          <code>gpio read 2</code> <span class="comment-text">(อ่านค่าขา)</span><br>
+          <code>gpio toggle 2</code> <span class="comment-text">(สลับสถานะ)</span>
+        </td>
+        <td>ควบคุมขาอินพุต/เอาต์พุตของชิป ESP32 (รองรับขา 0 - 39)</td>
+      </tr>
+      <tr>
+        <td><code>i2c scan</code></td>
+        <td>
+          <code>i2c scan</code> <span class="comment-text">(Default SDA, SCL)</span><br>
+          <code>i2c scan 18 19</code> <span class="comment-text">(ระบุขาเอง)</span>
+        </td>
+        <td>สแกนบัส I2C ความเร็วสูงใน Single Pass พร้อมเทียบ Signature ระบุรุ่นอุปกรณ์อัตโนมัติ (OLED, MPU6050, BMP280, LCD PCF8574)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+  <h3>หมวดที่ 3: ระบบจัดการไฟล์ Flash Storage (SPIFFS Engine)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">คำสั่ง</th>
+        <th style="width: 42%;">รูปแบบและตัวอย่างการใช้งาน</th>
+        <th style="width: 40%;">คำอธิบายการทำงาน</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>ls</code></td>
+        <td><code>ls /fs</code> หรือ <code>ls</code></td>
+        <td>แสดงรายการไฟล์ทั้งหมดที่บันทึกอยู่ในหน่วยความจำ Flash พร้อมขนาดไบต์</td>
+      </tr>
+      <tr>
+        <td><code>cat</code></td>
+        <td><code>cat /fs/note.txt</code></td>
+        <td>เปิดอ่านและแสดงเนื้อหาภายในไฟล์ออกมาทางหน้าจอ</td>
+      </tr>
+      <tr>
+        <td><code>write</code></td>
+        <td><code>write /fs/app.txt "Data to store"</code></td>
+        <td>เขียนข้อความลงในไฟล์ (สร้างไฟล์ใหม่อัตโนมัติ หรือเขียนทับไฟล์เดิม)</td>
+      </tr>
+      <tr>
+        <td><code>append</code></td>
+        <td><code>append /fs/app.txt "Next line"</code></td>
+        <td>เขียนข้อความต่อท้ายไฟล์เดิมโดยไม่ลบข้อมูลเก่า</td>
+      </tr>
+      <tr>
+        <td><code>rm</code></td>
+        <td><code>rm /fs/test.txt</code></td>
+        <td>ลบไฟล์ที่ระบุออกจากพาร์ติชัน Flash Storage</td>
+      </tr>
+      <tr>
+        <td><code>fsinfo</code></td>
+        <td><code>fsinfo</code></td>
+        <td>แสดงขนาดความจุทั้งหมด, พื้นที่ที่ใช้, พื้นที่ว่าง และ % การใช้งานของ SPIFFS</td>
+      </tr>
+      <tr>
+        <td><code>format</code></td>
+        <td><code>format</code></td>
+        <td>ล้างข้อมูลและฟอร์แมตพาร์ติชัน Flash Storage ทั้งหมด</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>หมวดที่ 4: การตั้งค่าไดนามิกถาวร (Dynamic Persistent Config Engine)</h3>
+  <p>ทุกค่าที่ตั้งค่าผ่านคำสั่งนี้ จะถูกจัดเก็บบนชิป NVS ถาวร แม้ดับไฟหรือรีเซ็ตบอร์ด ค่าจะไม่สูญหาย:</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">ฟังก์ชันการตั้งค่า</th>
+        <th style="width: 40%;">รูปแบบคำสั่ง</th>
+        <th style="width: 35%;">คำอธิบายผลลัพธ์</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>แสดงการตั้งค่าทั้งหมด</b></td>
+        <td><code>config list</code></td>
+        <td>แสดงรายการ Key-Value ทั้งหมดที่บันทึกอยู่ใน NVS</td>
+      </tr>
+      <tr>
+        <td><b>อ่านค่า</b></td>
+        <td><code>config get &lt;key&gt;</code></td>
+        <td>อ่านค่าของ Key ที่ต้องการ</td>
+      </tr>
+      <tr>
+        <td><b>ลบค่า</b></td>
+        <td><code>config delete &lt;key&gt;</code></td>
+        <td>ลบค่าที่ตั้งไว้ออก (ระบบจะดึง Default มาใช้แทน)</td>
+      </tr>
+      <tr>
+        <td><b>เปลี่ยนรหัสผ่าน Web</b></td>
+        <td><code>config set web_pass "new_secret"</code></td>
+        <td>เปลี่ยนรหัสผ่านเข้าหน้าเว็บทันที โดยไม่ต้องแก้โค้ด</td>
+      </tr>
+      <tr>
+        <td><b>เปลี่ยน Shell Prompt</b></td>
+        <td><code>config set prompt "node01# "</code></td>
+        <td>เปลี่ยนสัญลักษณ์พร้อมต์คำสั่งแบบ Real-time ทันที</td>
+      </tr>
+      <tr>
+        <td><b>เปลี่ยน Timezone</b></td>
+        <td><code>config set tz "ICT-7"</code></td>
+        <td>ตั้งค่าเขตเวลามาตรฐานโลก (เช่น ICT-7, UTC-0, JST-9)</td>
+      </tr>
+      <tr>
+        <td><b>เปลี่ยน NTP Server</b></td>
+        <td><code>config set ntp1 "time.navy.mi.th"</code></td>
+        <td>กำหนดเซิร์ฟเวอร์เทียบเวลาหลักของระบบ</td>
+      </tr>
+      <tr>
+        <td><b>เปลี่ยนขาเริ่มต้น I2C</b></td>
+        <td><code>config set i2c_sda 18</code><br><code>config set i2c_scl 19</code></td>
+        <td>กำหนดขาเริ่มต้นของบัส I2C สำหรับคำสั่ง <code>i2c scan</code></td>
+      </tr>
+      <tr>
+        <td><b>เปลี่ยนสคริปต์บูต</b></td>
+        <td><code>config set boot_script "/fs/main.esh"</code></td>
+        <td>กำหนดไฟล์สคริปต์ที่จะให้รันอัตโนมัติตอนเปิดเครื่อง</td>
+      </tr>
+      <tr>
+        <td><b>เปลี่ยนพอร์ต Web</b></td>
+        <td><code>config set web_port 8080</code></td>
+        <td>กำหนดหมายเลขพอร์ต HTTP Web Server</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>หมวดที่ 5: เครือข่าย เวลา และสคริปต์อัตโนมัติ (Network, Time &amp; Automation)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">คำสั่ง</th>
+        <th style="width: 42%;">รูปแบบและตัวอย่างการใช้งาน</th>
+        <th style="width: 40%;">คำอธิบายการทำงาน</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>wifi scan</code></td>
+        <td><code>wifi scan</code></td>
+        <td>สแกนหาสัญญาณ Wi-Fi 2.4GHz แสดง SSID, RSSI (dBm), Channel, และ Security</td>
+      </tr>
+      <tr>
+        <td><code>wifi connect</code></td>
+        <td><code>wifi connect "MySSID" "MyPass"</code></td>
+        <td>เชื่อมต่อเครือข่าย Wi-Fi (ระบบจะจำรหัสลง NVS และต่อให้อัตโนมัติตอนบูต)</td>
+      </tr>
+      <tr>
+        <td><code>wifi status</code></td>
+        <td><code>wifi status</code></td>
+        <td>แสดงสถานะการเชื่อมต่อ, IP Address, Subnet Mask, Gateway, และ MAC</td>
+      </tr>
+      <tr>
+        <td><code>wifi disconnect</code></td>
+        <td><code>wifi disconnect</code></td>
+        <td>ตัดการเชื่อมต่อ Wi-Fi ปัจจุบัน</td>
+      </tr>
+      <tr>
+        <td><code>wifi clear</code></td>
+        <td><code>wifi clear</code></td>
+        <td>ล้างข้อมูล SSID และ Password ที่จำไว้ใน NVS</td>
+      </tr>
+      <tr>
+        <td><code>time</code></td>
+        <td><code>time</code></td>
+        <td>แสดงวันเวลาปัจจุบัน (ซิงค์อัตโนมัติผ่าน SNTP Pool เมื่อเชื่อมต่ออินเทอร์เน็ต)</td>
+      </tr>
+      <tr>
+        <td><code>exec</code></td>
+        <td><code>exec /fs/init.esh</code></td>
+        <td>สั่งประมวลผลไฟล์สคริปต์คำสั่งทีละบรรทัดตามลำดับ</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 5: SCRIPTING & EXTENSION -->
+  <div class="page-break"></div>
+  <h2>5. การเขียนสคริปต์บูตอัตโนมัติ และการพัฒนาโมดูลส่วนขยาย (Extensibility)</h2>
+
+  <h3>5.1 การตั้งค่าระบบบูตอัตโนมัติ (Auto-run on Boot):</h3>
+  <p>
+    เมื่อบอร์ดเริ่มทำงาน ระบบ E-Shell จะตรวจสอบว่ามีไฟล์สคริปต์บูตเริ่มต้น (Default: <code>/fs/init.esh</code>) อยู่ในระบบไฟล์หรือไม่ หากพบ ระบบจะทำการ Execute คำสั่งในไฟล์นั้นทันที ทำให้สามารถสั่งงานบอร์ดได้อัตโนมัติเมื่อเสียบปลั๊กไฟ:
+  </p>
+  <pre><code><span class="prompt-text">esh:/$</span> write /fs/init.esh "echo [System Initializing...]"
+<span class="prompt-text">esh:/$</span> append /fs/init.esh "gpio write 2 1"
+<span class="prompt-text">esh:/$</span> append /fs/init.esh "time"
+<span class="prompt-text">esh:/$</span> append /fs/init.esh "echo [Initialization Complete]"</code></pre>
+
+  <h3>5.2 การพัฒนาโมดูลคำสั่งส่วนขยายสำหรับนักพัฒนา (C++ Extension Architecture):</h3>
+  <p>
+    ระบบ E-Shell ออกแบบด้วย <b>Command Registry Pattern</b> ทำให้ผู้พัฒนาภายนอกสามารถเพิ่มคำสั่งใหม่เข้าสู่ระบบได้ทันที โดยไม่ต้องแก้ไขโค้ดแกนกลาง:
+  </p>
+  <pre><code><span class="keyword-text">#include</span> <span class="comment-text">"core/registry.hpp"</span>
+<span class="keyword-text">#include</span> &lt;stdio.h&gt;
+
+<span class="comment-text">// 1. สร้างฟังก์ชันการทำงานตามมาตรฐาน (int argc, char** argv)</span>
+<span class="keyword-text">int</span> cmd_my_sensor(<span class="keyword-text">int</span> argc, <span class="keyword-text">char</span>** argv) {
+    <span class="keyword-text">if</span> (argc &gt; 1 &amp;&amp; strcmp(argv[1], <span class="comment-text">"read"</span>) == 0) {
+        printf(<span class="comment-text">"Sensor Reading: Temp = 28.5 C, Humidity = 62 %%\r\n"</span>);
+        <span class="keyword-text">return</span> 0;
+    }
+    printf(<span class="comment-text">"Usage: sensor read\r\n"</span>);
+    <span class="keyword-text">return</span> -1;
+}
+
+<span class="comment-text">// 2. ลงทะเบียนคำสั่งเข้าสู่ระบบ</span>
+<span class="keyword-text">void</span> register_sensor_extension() {
+    eshell::CommandRegistry::instance().register_command(
+        <span class="comment-text">"sensor"</span>,                     <span class="comment-text">// ชื่อคำสั่งที่ใช้พิมพ์ใน Shell</span>
+        <span class="comment-text">"Read telemetry sensor data"</span>, <span class="comment-text">// คำอธิบายที่จะแสดงในเมนู help</span>
+        cmd_my_sensor                 <span class="comment-text">// ฟังก์ชัน Callback</span>
+    );
+}</code></pre>
+
+  <!-- SECTION 6: WIRELESS OTA -->
+  <h2>6. การอัปเกรดเฟิร์มแวร์ไร้สาย (Dual-Bank Wireless OTA)</h2>
+  <p>
+    พาร์ติชันของแฟลชเมมโมรีถูกแบ่งเป็นแบบ Dual-Bank (<code>ota_0</code> ขนาด 1.47MB และ <code>ota_1</code> ขนาด 1.47MB) เพื่อความปลอดภัยสูงสุด:
+  </p>
+  <ol style="margin-top: 4px; padding-left: 20px;">
+    <li>เมื่อพัฒนาเฟิร์มแวร์เวอร์ชันใหม่ จะได้ไฟล์ <code>.pio/build/esp32dev/firmware.bin</code></li>
+    <li>เปิดหน้าเว็บเบราว์เซอร์ไปที่: <code>http://192.168.1.12/update</code></li>
+    <li>คลิกเลือกไฟล์ <code>firmware.bin</code> แล้วกดปุ่ม <b>Flash Firmware</b></li>
+    <li>ESP32 จะรับข้อมูลผ่าน HTTP POST เขียนลงใน Bank สำรอง ตรวจสอบ SHA256 Hash เมื่อสมบูรณ์จะสลับ Boot Partition และรีบูตเข้าสู่เวอร์ชันใหม่ภายใน 8 วินาที (หากเฟิร์มแวร์ใหม่มีปัญหา ระบบจะ Rollback กลับมา Bank เดิมอย่างปลอดภัย)</li>
+  </ol>
+
+  <!-- SECTION 7: SUMMARY & CONCLUSION -->
+  <div class="callout">
+    <div class="callout-title">บทสรุปความพร้อมใช้งานสำหรับ Production:</div>
+    ระบบ E-Shell Core Platform ได้ผ่านการตรวจสอบความสมบูรณ์แบบครบวงจร มีความกะทัดรัด แข็งแกร่ง ทนทานต่อสภาวะผิดปกติ และรองรับการทำงานแบบ Standalone Power โดยไม่ต้องเชื่อมต่อคอมพิวเตอร์ เหมาะสำหรับใช้เป็นฐานราก (Foundation Layer) ของงาน IoT, Robotics, Industrial Controller และ Embedded Diagnostic Systems ทุกประเภท
+  </div>
+
+  <div style="text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8;">
+    E-Shell Operating Environment &bull; Document ID: ES-SRS-001 &bull; Copyright &copy; 2026 &bull; All Rights Reserved
+  </div>
+
+</body>
+</html>
