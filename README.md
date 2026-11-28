@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
 **Document ID:** ES-SRS-001  
+**Developer:** LUFFI.H  
 **Target Hardware:** ESP32 DevKit V1 (ESP32-D0WD-V3, Dual-Core Xtensa LX6 @ 240MHz, 4MB Flash)  
 **Documentation:** [E-Shell_Manual_v1.0.0.pdf](E-Shell_Manual_v1.0.0.pdf) | [E-Shell_Manual_v1.0.0.html](E-Shell_Manual_v1.0.0.html)
 

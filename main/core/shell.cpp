@@ -67,6 +67,7 @@ void Shell::print_banner() {
     char banner[128];
     snprintf(banner, sizeof(banner), "\033[1;32m  %s v%s (Core Platform)      \033[0m\r\n", ESH_SYSTEM_NAME, ESH_VERSION_STRING);
     write(banner);
+    write("  Developer       : " ESH_AUTHOR "\r\n");
     write("  Target Platform : ESP32 DevKit V1\r\n");
     write("  Type '\033[1;33mhelp\033[0m' for a list of available commands.\r\n");
     write("\033[1;36m==================================================\033[0m\r\n\r\n");

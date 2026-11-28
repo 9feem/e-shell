@@ -30,6 +30,7 @@ int BuiltinCommands::cmd_help(int argc, char** argv) {
 
 int BuiltinCommands::cmd_version(int argc, char** argv) {
     printf("%s v%s (Core Platform)\r\n", ESH_SYSTEM_NAME, ESH_VERSION_STRING);
+    printf("Developed by: %s\r\n", ESH_AUTHOR);
     printf("Built: %s %s\r\n", __DATE__, __TIME__);
     printf("SRS Ref: ES-SRS-001\r\n");
     return 0;
