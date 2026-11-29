@@ -61,19 +61,24 @@ if ($r2 -match "ESP32" -and $r2_mem -match "Free Heap" -and $r2_tasks -match "St
     $allPass = $false
 }
 
-# Test 3: Persistent NVS Config Engine
-Write-Host "[3/7] Testing NVS Config Engine (set/get/list/delete)..." -NoNewline
+# Test 3: Safety Lock & Persistent NVS Config Engine
+Write-Host "[3/7] Testing Safety Lock & NVS Config Engine..." -NoNewline
+# 3.1 Verify locked initially
+$r3_blocked = Send-Cmd "config set test_node 9988"
+# 3.2 Unlock with admin password
+$null = Send-Cmd "unlock admin"
 $null = Send-Cmd "config set test_node 9988"
 $r3_get = Send-Cmd "config get test_node"
 $r3_list = Send-Cmd "config list"
 $null = Send-Cmd "config delete test_node"
 $r3_del = Send-Cmd "config get test_node"
 
-if ($r3_get -match "9988" -and $r3_list -match "test_node" -and ($r3_del -match "not found" -or $r3_del -notmatch "9988")) {
+if ($r3_blocked -match "LOCKED" -and $r3_get -match "9988" -and $r3_list -match "test_node" -and ($r3_del -match "not found" -or $r3_del -notmatch "9988")) {
     Write-Host " PASS" -ForegroundColor Green
 } else {
     Write-Host " FAIL" -ForegroundColor Red
     $allPass = $false
+    Write-Host "Blocked: $r3_blocked"
     Write-Host "Get: $r3_get"
     Write-Host "List: $r3_list"
     Write-Host "Del: $r3_del"
@@ -137,6 +142,9 @@ if ($r7_read -match "Value: 1" -or $r7_read -match "1") {
     $allPass = $false
     Write-Host $r7_read
 }
+
+# Re-lock system at end of tests
+$null = Send-Cmd "lock"
 
 $sp.Close()
 

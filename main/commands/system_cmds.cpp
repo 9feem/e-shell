@@ -10,11 +10,14 @@
 #include "core/config_defaults.hpp"
 #include "driver/gpio.h"
 #include "driver/i2c.h"
+#include "esp_adc/adc_oneshot.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define printf eshell::print
+
+extern "C" uint8_t temprature_sens_read(void);
 
 namespace eshell {
 
@@ -26,6 +29,8 @@ void SystemCommands::register_all() {
     reg.register_command("tasks", "Display FreeRTOS task information", cmd_tasks);
     reg.register_command("reboot", "Restart the ESP32", cmd_reboot);
     reg.register_command("gpio", "Control GPIO pins (write/read/toggle)", cmd_gpio);
+    reg.register_command("adc", "Read analog voltage on pin (adc <pin>)", cmd_adc);
+    reg.register_command("temp", "Read internal ESP32 junction temperature", cmd_temp);
     reg.register_command("i2c", "Scan and inspect I2C bus (i2c scan [sda] [scl])", cmd_i2c);
     reg.register_command("config", "Manage persistent settings (set/get/list/delete)", cmd_config);
     reg.register_command("time", "Display real-time clock & NTP time", cmd_time);
@@ -108,6 +113,64 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
 
     printf("\033[1;31mUnknown action: %s\033[0m\r\n", action);
     return -1;
+}
+
+int SystemCommands::cmd_temp(int argc, char** argv) {
+    uint8_t raw = temprature_sens_read();
+    float celsius = (raw - 32) / 1.8f;
+    printf("\r\n\033[1;36mESP32 Internal Temperature:\033[0m\r\n");
+    printf("  Celsius    : %.1f C\r\n", celsius);
+    printf("  Fahrenheit : %d F (Raw: %u)\r\n\r\n", raw, raw);
+    return 0;
+}
+
+int SystemCommands::cmd_adc(int argc, char** argv) {
+    if (argc < 2) {
+        printf("Usage: adc <pin>\r\n");
+        printf("  Common ADC pins: 32, 33, 34, 35, 36, 39\r\n");
+        return -1;
+    }
+    int pin = atoi(argv[1]);
+    adc_unit_t unit;
+    adc_channel_t channel;
+    esp_err_t err = adc_oneshot_io_to_channel((int)pin, &unit, &channel);
+    if (err != ESP_OK) {
+        printf("Error: GPIO %d is not a valid ADC pin.\r\n", pin);
+        return -1;
+    }
+
+    adc_oneshot_unit_handle_t handle = NULL;
+    adc_oneshot_unit_init_cfg_t init_config = {
+        .unit_id = unit,
+        .clk_src = ADC_RTC_CLK_SRC_DEFAULT,
+        .ulp_mode = ADC_ULP_MODE_DISABLE,
+    };
+    err = adc_oneshot_new_unit(&init_config, &handle);
+    if (err != ESP_OK) {
+        printf("ADC unit init error: %s\r\n", esp_err_to_name(err));
+        return -1;
+    }
+
+    adc_oneshot_chan_cfg_t config = {
+        .atten = ADC_ATTEN_DB_12,
+        .bitwidth = ADC_BITWIDTH_12,
+    };
+    adc_oneshot_config_channel(handle, channel, &config);
+
+    int raw_val = 0;
+    err = adc_oneshot_read(handle, channel, &raw_val);
+    adc_oneshot_del_unit(handle);
+
+    if (err != ESP_OK) {
+        printf("ADC read error: %s\r\n", esp_err_to_name(err));
+        return -1;
+    }
+
+    int mv = (raw_val * 3300) / 4095;
+    printf("ADC Reading (GPIO %d):\r\n", pin);
+    printf("  Raw (12-bit) : %d / 4095\r\n", raw_val);
+    printf("  Voltage      : ~%d mV (%.2f V)\r\n", mv, (float)mv / 1000.0f);
+    return 0;
 }
 
 int SystemCommands::cmd_i2c(int argc, char** argv) {

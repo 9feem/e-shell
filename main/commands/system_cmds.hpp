@@ -12,6 +12,8 @@ public:
     static int cmd_tasks(int argc, char** argv);
     static int cmd_reboot(int argc, char** argv);
     static int cmd_gpio(int argc, char** argv);
+    static int cmd_adc(int argc, char** argv);
+    static int cmd_temp(int argc, char** argv);
     static int cmd_i2c(int argc, char** argv);
     static int cmd_config(int argc, char** argv);
     static int cmd_time(int argc, char** argv);
