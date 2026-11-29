@@ -3,6 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-ESP32%20DevKit%20V1-blue.svg?style=for-the-badge&logo=espressif" alt="ESP32">
   <img src="https://img.shields.io/badge/Framework-ESP--IDF%20%7C%20FreeRTOS-red.svg?style=for-the-badge" alt="ESP-IDF">
+  <a href="https://github.com/9feem/e-shell/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/9feem/e-shell/build.yml?branch=main&style=for-the-badge&logo=githubactions&label=CI%20Build" alt="CI Build"></a>
   <img src="https://img.shields.io/badge/Memory%20Leak-0%20Bytes%20Delta-brightgreen.svg?style=for-the-badge" alt="Zero Leak">
   <img src="https://img.shields.io/badge/Flash%20Footprint-~20%25-orange.svg?style=for-the-badge" alt="Flash Usage">
   <img src="https://img.shields.io/badge/License-MIT-lightgrey.svg?style=for-the-badge" alt="License">

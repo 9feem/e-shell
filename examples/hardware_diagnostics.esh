@@ -1,0 +1,29 @@
+# =======================================================
+# E-Shell Automated Hardware Diagnostics Script
+# Usage in E-Shell: run /fs/hardware_diagnostics.esh
+# =======================================================
+
+echo "--------------------------------------------------"
+echo "Starting E-Shell Automated Diagnostics..."
+echo "--------------------------------------------------"
+
+# 1. System & Memory Status
+version
+uptime
+free
+
+# 2. FreeRTOS Tasks Health
+ps
+
+# 3. Hardware Sensors Check
+temp
+adc 34
+
+# 4. Storage & Network Verification
+df
+ip
+ping 8.8.8.8 2
+
+echo "--------------------------------------------------"
+echo "Diagnostics Complete! System is Operational."
+echo "--------------------------------------------------"
