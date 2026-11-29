@@ -5,13 +5,16 @@
   <title>E-Shell v1.0.0 Installation &amp; User Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
     @page {
       size: A4;
-      margin: 15mm 15mm 15mm 15mm;
+      margin: 18mm 18mm 18mm 18mm;
       @bottom-right {
         content: counter(page);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: #666666;
       }
     }
     * {
@@ -22,378 +25,337 @@
     body {
       font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
       font-size: 13px;
-      line-height: 1.6;
-      color: #222222;
+      line-height: 1.65;
+      color: #111111;
       margin: 0;
       padding: 0;
       background: #ffffff;
     }
-    h1, h2, h3, h4 {
-      color: #111111;
-      font-weight: 700;
-      margin-top: 0;
-    }
-    h1 { font-size: 22px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }
-    h2 { font-size: 16px; border-bottom: 1px solid #cccccc; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px; color: #111111; }
-    h3 { font-size: 13.5px; margin-top: 14px; margin-bottom: 6px; color: #222222; }
-    p { margin: 0 0 8px 0; }
     
-    .cover {
-      text-align: center;
-      padding: 30px 20px 22px;
-      border: 1px solid #cccccc;
-      border-bottom: 3px solid #000000;
-      margin-bottom: 22px;
-      background: #fafafa;
-      border-radius: 4px;
+    /* Header / Meta */
+    .doc-header {
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #000000;
     }
-    .cover-title {
-      font-size: 26px;
+    .doc-title {
+      font-size: 24px;
       font-weight: 800;
       color: #000000;
-      margin-bottom: 4px;
+      margin: 0 0 4px 0;
       letter-spacing: -0.5px;
     }
-    .cover-subtitle {
+    .doc-subtitle {
       font-size: 14px;
+      font-weight: 600;
       color: #333333;
-      font-weight: 600;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .cover-meta {
-      font-size: 12px;
-      color: #555555;
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0 14px;
-      font-size: 12px;
-      page-break-inside: avoid;
-    }
-    th, td {
-      border: 1px solid #cccccc;
-      padding: 6px 10px;
-      text-align: left;
-    }
-    th {
-      background-color: #f0f0f0;
-      color: #000000;
-      font-weight: 600;
-    }
-    tr:nth-child(even) {
-      background-color: #f9f9f9;
-    }
-
-    pre, code {
-      font-family: 'JetBrains Mono', 'Consolas', monospace;
-    }
-    pre {
-      background: #111111;
-      color: #f5f5f5;
-      padding: 10px 14px;
-      border-radius: 4px;
-      font-size: 11px;
-      line-height: 1.45;
-      overflow-x: auto;
-      margin: 8px 0 12px;
-      page-break-inside: avoid;
-      border: 1px solid #444444;
-    }
-    code {
-      background: #f0f0f0;
-      color: #111111;
-      padding: 1px 5px;
-      border-radius: 3px;
+    .doc-meta {
       font-size: 11.5px;
-      border: 1px solid #cccccc;
-    }
-    pre code {
-      background: transparent;
-      color: inherit;
-      padding: 0;
-      border: none;
+      color: #555555;
+      font-family: 'JetBrains Mono', monospace;
     }
 
-    .prompt-text { color: #ffffff; font-weight: bold; }
-    .comment-text { color: #777777; font-style: italic; }
-    .keyword-text { color: #dddddd; font-weight: bold; }
-
-    .callout {
-      background-color: #f5f5f5;
-      border-left: 4px solid #333333;
-      padding: 10px 14px;
-      margin: 12px 0;
-      border-radius: 0 4px 4px 0;
-      font-size: 12px;
-      page-break-inside: avoid;
-    }
-    .callout-title {
+    /* Headings */
+    h2 {
+      font-size: 15px;
       font-weight: 700;
       color: #000000;
-      margin-bottom: 4px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #222222;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 10px 0;
-      page-break-inside: avoid;
-    }
-    .card {
-      border: 1px solid #cccccc;
-      border-radius: 4px;
-      padding: 10px 12px;
-      background: #ffffff;
-    }
-    .card-title {
+    h3 {
+      font-size: 13.5px;
       font-weight: 700;
-      color: #000000;
+      color: #111111;
+      margin-top: 16px;
       margin-bottom: 6px;
-      font-size: 13px;
+    }
+    p {
+      margin: 0 0 8px 0;
     }
 
-    .page-break {
-      page-break-before: always;
-    }
-    ol, ul {
-      margin-top: 4px;
-      margin-bottom: 8px;
+    /* Lists */
+    ul, ol {
+      margin: 6px 0 12px;
       padding-left: 20px;
     }
     li {
       margin-bottom: 4px;
     }
+
+    /* Code & Terminal */
+    pre, code {
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+    }
+    pre {
+      background: #000000;
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+      margin: 6px 0 12px;
+      border-radius: 0;
+      page-break-inside: avoid;
+    }
+    code {
+      font-size: 11.5px;
+      color: #000000;
+      font-weight: 600;
+      background: transparent;
+      padding: 0;
+    }
+    pre code {
+      color: inherit;
+      font-weight: normal;
+      background: transparent;
+    }
+    .prompt-text { color: #ffffff; font-weight: bold; }
+
+    /* Open Table (No vertical cages) */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 12px;
+      border-top: 1.5px solid #000000;
+      border-bottom: 1.5px solid #000000;
+      page-break-inside: avoid;
+    }
+    th {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid #000000;
+      color: #000000;
+      font-weight: 700;
+    }
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e0e0e0;
+      vertical-align: top;
+      color: #222222;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Raw Note */
+    .note {
+      margin: 12px 0;
+      padding-left: 12px;
+      border-left: 2px solid #000000;
+      font-size: 12.5px;
+      color: #333333;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
   </style>
 </head>
 <body>
 
-  <!-- COVER PAGE -->
-  <div class="cover">
-    <div class="cover-title">E-SHELL SYSTEM MANUAL</div>
-    <div class="cover-subtitle">คู่มือการติดตั้งและการใช้งาน (Installation &amp; User Guide)</div>
-    <p style="max-width: 600px; margin: 0 auto 12px; color: #444444; font-size: 12.5px;">
-      เอกสารแนะนำขั้นตอนการเตรียมอุปกรณ์ การติดตั้งโปรแกรม การคอมไพล์เฟิร์มแวร์ และการเชื่อมต่อใช้งานคำสั่งทั้งหมดบนบอร์ด ESP32
-    </p>
-    <div class="cover-meta">
-      <span><b>Developer:</b> LUFFI.H</span>
-      <span><b>Doc ID:</b> ES-SRS-001</span>
-      <span><b>Target:</b> ESP32 DevKit V1</span>
-      <span><b>Version:</b> 1.0.0</span>
+  <!-- DOCUMENT HEADER -->
+  <div class="doc-header">
+    <div class="doc-title">E-SHELL SYSTEM MANUAL</div>
+    <div class="doc-subtitle">คู่มือการติดตั้งและการใช้งาน (Installation &amp; User Guide)</div>
+    <div class="doc-meta">
+      DEVELOPER: LUFFI.H &nbsp;|&nbsp; PLATFORM: ESP32 DEVKIT V1 &nbsp;|&nbsp; VERSION: 1.0.0 &nbsp;|&nbsp; DOC: ES-SRS-001
     </div>
   </div>
 
   <!-- SECTION 1: INSTALLATION -->
   <h2>1. การติดตั้งและการแฟลชระบบ (Installation &amp; Setup)</h2>
-  <p>ส่วนนี้ครอบคลุมการเตรียมอุปกรณ์ ซอฟต์แวร์ และขั้นตอนการคอมไพล์เพื่อนำระบบ E-Shell ลงสู่บอร์ด ESP32:</p>
+  <p>เอกสารส่วนนี้สรุปขั้นตอนการเตรียมอุปกรณ์ ซอฟต์แวร์ และการนำเฟิร์มแวร์ลงสู่บอร์ด ESP32:</p>
 
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">ความต้องการด้านฮาร์ดแวร์</div>
-      <ul>
-        <li>บอร์ดไมโครคอนโทรลเลอร์ <b>ESP32 DevKit V1</b> (Flash 4MB)</li>
-        <li>สาย Micro-USB ที่รองรับการถ่ายโอนข้อมูล (Data Transfer)</li>
-        <li>คอมพิวเตอร์ (Windows, macOS หรือ Linux)</li>
-        <li>(อุปกรณ์เสริม) พาวเวอร์แบงก์หรืออะแดปเตอร์ 5V สำหรับรันแบบ Standalone</li>
-      </ul>
-    </div>
-    <div class="card">
-      <div class="card-title">ความต้องการด้านซอฟต์แวร์</div>
-      <ul>
-        <li>โปรแกรม <b>VS Code</b> พร้อมติดตั้ง Extension <b>PlatformIO IDE</b></li>
-        <li>ไดรเวอร์ชิป USB-to-UART (<b>CP2102</b> หรือ <b>CH340</b>)</li>
-        <li>โปรแกรม Serial Terminal: <b>PuTTY</b>, <b>Tera Term</b> หรือ PlatformIO Monitor</li>
-        <li>เว็บเบราว์เซอร์: Google Chrome, Microsoft Edge หรือ Firefox</li>
-      </ul>
-    </div>
-  </div>
+  <h3>1.1 ความต้องการด้านฮาร์ดแวร์และซอฟต์แวร์</h3>
+  <ul>
+    <li><b>ฮาร์ดแวร์:</b> บอร์ด ESP32 DevKit V1 (Flash 4MB) และสาย Micro-USB แบบส่งข้อมูล (Data Cable)</li>
+    <li><b>ไดรเวอร์:</b> USB-to-UART Driver สำหรับชิป CP2102 หรือ CH340 (ตามรุ่นของบอร์ด)</li>
+    <li><b>โปรแกรมพัฒนา:</b> VS Code พร้อมติดตั้ง Extension <b>PlatformIO IDE</b></li>
+    <li><b>โปรแกรมเชื่อมต่อ:</b> PuTTY, Tera Term หรือ Serial Monitor ของ PlatformIO</li>
+    <li><b>(ทางเลือก):</b> พาวเวอร์แบงก์หรืออะแดปเตอร์ 5V สำหรับจ่ายไฟใช้งานแบบ Standalone</li>
+  </ul>
 
-  <h3>ขั้นตอนการติดตั้งและการแฟลช (Step-by-Step):</h3>
+  <h3>1.2 ขั้นตอนการคอมไพล์และแฟลชลงบอร์ด</h3>
   <ol>
-    <li><b>เชื่อมต่อฮาร์ดแวร์:</b> เสียบสาย USB ระหว่างบอร์ด ESP32 เข้ากับคอมพิวเตอร์ และตรวจสอบหมายเลขพอร์ตใน Device Manager (เช่น <code>COM4</code>)</li>
-    <li><b>เปิดโปรเจกต์:</b> เปิดโฟลเดอร์โปรเจกต์ <code>e-shell</code> ใน VS Code ที่ติดตั้ง PlatformIO แล้ว</li>
-    <li><b>ตรวจสอบการตั้งค่าพอร์ต:</b> เปิดไฟล์ <code>platformio.ini</code> และตรวจสอบค่า <code>upload_port</code> ให้ตรงกับพอร์ตของบอร์ด เช่น:
+    <li>เสียบสาย USB ระหว่างบอร์ด ESP32 กับคอมพิวเตอร์ และตรวจสอบหมายเลขพอร์ต (เช่น <code>COM4</code> บน Windows หรือ <code>/dev/ttyUSB0</code> บน Linux)</li>
+    <li>เปิดโฟลเดอร์โปรเจกต์ <code>e-shell</code> ใน VS Code</li>
+    <li>ตรวจสอบไฟล์ <code>platformio.ini</code> ให้พอร์ตตรงกับบอร์ด:
       <pre><code>upload_port = COM4
 monitor_port = COM4
 monitor_speed = 115200</code></pre>
     </li>
-    <li><b>คอมไพล์และแฟลช:</b> กดปุ่ม <b>Upload (&rarr;)</b> ที่แถบด้านล่างของ VS Code หรือพิมพ์คำสั่งผ่าน Terminal:
+    <li>สั่งคอมไพล์และอัปโหลดเฟิร์มแวร์ลงบอร์ด:
       <pre><code><span class="prompt-text">PS&gt;</span> cd C:\workspace\e-shell; pio run --target upload</code></pre>
     </li>
-    <li>เมื่อขึ้นข้อความ <code>[SUCCESS]</code> ระบบจะรีบูตและเริ่มทำงานทันที</li>
+    <li>เมื่อปรากฏข้อความ <code>[SUCCESS]</code> ชิปจะทำการรีสตาร์ตและเริ่มรันระบบ E-Shell ทันที</li>
   </ol>
 
   <!-- SECTION 2: ACCESS METHODS -->
   <div class="page-break"></div>
   <h2>2. วิธีการเข้าใช้งานระบบ (How to Access &amp; Connect)</h2>
-  <p>ระบบรองรับการเข้าสั่งการ 2 รูปแบบ ทั้งการเชื่อมต่อตรงผ่านสาย และการเชื่อมต่อไร้สายผ่านเครือข่าย Wi-Fi:</p>
+  <p>สามารถเชื่อมต่อสั่งการบอร์ดได้ 2 รูปแบบ ทั้งการต่อสายตรงผ่าน USB และการควบคุมไร้สายผ่านเครือข่าย Wi-Fi:</p>
 
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">ช่องทางที่ 1: ผ่านสาย USB Serial (PuTTY)</div>
-      <ol>
-        <li>เปิดโปรแกรม <b>PuTTY</b></li>
-        <li>หัวข้อ <i>Connection type:</i> เลือก <b>Serial</b></li>
-        <li>กำหนดค่าการเชื่อมต่อ:
-          <ul>
-            <li><b>Serial line:</b> <code>COM4</code> (ตามพอร์ตของบอร์ด)</li>
-            <li><b>Speed:</b> <code>115200</code> <i>(สำคัญมาก)</i></li>
-          </ul>
-        </li>
-        <li>เมนูด้านซ้าย <i>Connection &rarr; Serial:</i>
-          <ul>
-            <li>Data bits: <code>8</code>, Stop bits: <code>1</code>, Parity: <code>None</code></li>
-            <li>Flow control: <code>None</code></li>
-          </ul>
-        </li>
-        <li>กดปุ่ม <b>Open</b> แล้วกดปุ่ม <code>Enter</code> หนึ่งครั้ง จะปรากฏหน้าต่าง Shell:
-          <pre><code><span class="prompt-text">esh:/$</span> </code></pre>
-        </li>
-      </ol>
-    </div>
+  <h3>2.1 เชื่อมต่อผ่านสาย USB Serial (PuTTY)</h3>
+  <ol>
+    <li>เปิดโปรแกรม <b>PuTTY</b></li>
+    <li>เลือก Connection type เป็น <b>Serial</b></li>
+    <li>กำหนดค่าพอร์ตและความเร็ว:
+      <ul>
+        <li><b>Serial line:</b> <code>COM4</code> (ตามพอร์ตของบอร์ด)</li>
+        <li><b>Speed:</b> <code>115200</code></li>
+      </ul>
+    </li>
+    <li>ที่เมนูด้านซ้าย <i>Connection &rarr; Serial</i> ตรวจสอบค่าพารามิเตอร์:
+      <ul>
+        <li>Data bits: <code>8</code>, Stop bits: <code>1</code>, Parity: <code>None</code>, Flow control: <code>None</code></li>
+      </ul>
+    </li>
+    <li>กด <b>Open</b> แล้วกดปุ่ม <code>Enter</code> หนึ่งครั้ง จะปรากฏหน้าจอ Shell พร้อมรับคำสั่ง:
+      <pre><code><span class="prompt-text">esh:/$</span> </code></pre>
+    </li>
+  </ol>
 
-    <div class="card">
-      <div class="card-title">ช่องทางที่ 2: ไร้สายผ่าน Wi-Fi (Web Terminal)</div>
-      <ol>
-        <li>เชื่อมต่อบอร์ดกับ Wi-Fi ผ่าน Serial ครั้งแรก:
-          <pre><code><span class="prompt-text">esh:/$</span> wifi connect ชื่อไวไฟ รหัสผ่าน</code></pre>
-        </li>
-        <li>เมื่อต่อสำเร็จ ระบบจะแจ้ง IP Address เช่น <code>192.168.1.12</code></li>
-        <li>เปิดเว็บเบราว์เซอร์บนคอมพิวเตอร์หรือโทรศัพท์มือถือที่อยู่ในวง Wi-Fi เดียวกัน แล้วพิมพ์:
-          <pre><code>http://192.168.1.12</code></pre>
-        </li>
-        <li>กรอกรหัสผ่านเพื่อเข้าใช้งาน:
-          <ul>
-            <li><b>Password เริ่มต้น:</b> <code>admin</code></li>
-          </ul>
-        </li>
-        <li>จะพบกับหน้าจอ Web Terminal สไตล์คอนโซลสีดำ สามารถพิมพ์คำสั่งสั่งการบอร์ดได้ทันที</li>
-      </ol>
-    </div>
-  </div>
+  <h3>2.2 เชื่อมต่อไร้สายผ่าน Wi-Fi (Web Terminal)</h3>
+  <ol>
+    <li>เชื่อมต่อบอร์ดเข้ากับ Wi-Fi ผ่าน Serial เป็นครั้งแรก:
+      <pre><code><span class="prompt-text">esh:/$</span> wifi connect ชื่อไวไฟ รหัสผ่าน</code></pre>
+    </li>
+    <li>เมื่อเชื่อมต่อสำเร็จ ระบบจะแสดง IP Address (เช่น <code>192.168.1.12</code>)</li>
+    <li>เปิดเว็บเบราว์เซอร์บนอุปกรณ์ใดก็ได้ในวงเครือข่ายเดียวกัน แล้วไปที่ URL:
+      <pre><code>http://192.168.1.12</code></pre>
+    </li>
+    <li>กรอกรหัสผ่านเพื่อเข้าใช้งาน:
+      <ul>
+        <li><b>Password ค่าเริ่มต้น:</b> <code>admin</code></li>
+      </ul>
+    </li>
+    <li>หน้าจอ Web Terminal สีดำจะเปิดขึ้น พร้อมให้พิมพ์คำสั่งควบคุมบอร์ดได้ทันที</li>
+  </ol>
 
-  <div class="callout">
-    <div class="callout-title">ข้อแนะนำการใช้งานแบบพกพา (Standalone Operation)</div>
-    หลังจากเชื่อมต่อ Wi-Fi และตั้งค่าระบบเรียบร้อยแล้ว สามารถถอดสาย USB จากคอมพิวเตอร์ไปเสียบกับ <b>พาวเวอร์แบงก์</b> หรืออะแดปเตอร์จ่ายไฟทั่วไปได้ทันที โดยบอร์ดจะเชื่อมต่อ Wi-Fi อัตโนมัติและพร้อมให้เข้าใช้งานผ่านเบราว์เซอร์ได้ตลอดเวลา
+  <div class="note">
+    <b>หมายเหตุการใช้งานจริง (Standalone Power):</b> หลังจากตั้งค่า Wi-Fi เรียบร้อย สามารถถอดบอร์ดไปเสียบกับพาวเวอร์แบงก์หรืออะแดปเตอร์ได้ทันที บอร์ดจะเชื่อมต่อ Wi-Fi อัตโนมัติและพร้อมให้เข้าใช้งานผ่านเบราว์เซอร์จากระยะไกลได้ตลอดเวลา
   </div>
 
   <!-- SECTION 3: COMMAND REFERENCE -->
   <div class="page-break"></div>
-  <h2>3. คู่มือคำสั่งและการใช้งานจริง (Command Reference &amp; Usage)</h2>
-  <p>สรุปคำสั่งที่ใช้งานบ่อย พร้อมตัวอย่างการสั่งงานจริงทั้งหมด 22 คำสั่ง:</p>
+  <h2>3. สรุปชุดคำสั่งและการใช้งานจริง (Command Reference)</h2>
+  <p>คำสั่งทั้งหมด 22 คำสั่งที่รองรับในระบบ E-Shell สามารถเรียกใช้งานได้เหมือนกันทั้งทาง Serial และ Web Terminal:</p>
 
   <table>
     <thead>
       <tr>
-        <th style="width: 25%;">กลุ่มคำสั่ง</th>
-        <th style="width: 35%;">รูปแบบคำสั่ง (Syntax)</th>
-        <th style="width: 40%;">การใช้งานและคำอธิบาย</th>
+        <th style="width: 22%;">หมวดหมู่</th>
+        <th style="width: 38%;">คำสั่ง (Syntax)</th>
+        <th style="width: 40%;">คำอธิบายและการใช้งาน</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td rowspan="4"><b>ระบบทั่วไป (System)</b></td>
+        <td rowspan="4"><b>ระบบ (System)</b></td>
         <td><code>help</code></td>
-        <td>แสดงรายชื่อคำสั่งทั้งหมดที่มีในระบบ</td>
+        <td>แสดงรายชื่อคำสั่งทั้งหมดในระบบ</td>
       </tr>
       <tr>
         <td><code>version</code></td>
-        <td>แสดงเวอร์ชัน วันเวลาคอมไพล์ และชื่อผู้พัฒนา (LUFFI.H)</td>
+        <td>แสดงเวอร์ชัน วันที่คอมไพล์ และชื่อผู้พัฒนา (LUFFI.H)</td>
       </tr>
       <tr>
         <td><code>free</code> / <code>uptime</code></td>
-        <td>ตรวจสอบหน่วยความจำ RAM คงเหลือ และเวลาทำงานของเครื่อง</td>
+        <td>ตรวจสอบ Free RAM Heap / เวลาการทำงานของบอร์ด</td>
       </tr>
       <tr>
         <td><code>reboot</code></td>
-        <td>สั่งรีสตาร์ตระบบ (มีระบบหน่วงเวลา 1 วินาทีเพื่อเคลียร์การเชื่อมต่อ)</td>
+        <td>รีสตาร์ตบอร์ด (หน่วง 1 วินาทีเพื่อเคลียร์การเชื่อมต่อ)</td>
       </tr>
       <tr>
-        <td rowspan="4"><b>ควบคุมฮาร์ดแวร์ (Hardware)</b></td>
+        <td rowspan="4"><b>ฮาร์ดแวร์ (Hardware)</b></td>
         <td><code>gpio write &lt;pin&gt; &lt;0|1&gt;</code></td>
-        <td>เปิด-ปิดไฟที่ขาพิน เช่น <code>gpio write 2 1</code> (เปิด LED บนบอร์ด)</td>
+        <td>เปิด-ปิดไฟที่ขาพิน เช่น <code>gpio write 2 1</code></td>
       </tr>
       <tr>
         <td><code>gpio toggle &lt;pin&gt;</code></td>
-        <td>สลับสถานะขาพิน (จากเปิดเป็นปิด หรือจากปิดเป็นเปิด)</td>
+        <td>สลับสถานะของขาพิน (เปิด &harr; ปิด)</td>
       </tr>
       <tr>
         <td><code>gpio pwm &lt;pin&gt; &lt;duty&gt;</code></td>
-        <td>ปรับความสว่างไฟหรือขับมอเตอร์ (Duty: 0–255) เช่น <code>gpio pwm 2 128</code></td>
+        <td>ปรับความสว่างไฟหรือขับความเร็วมอเตอร์ (0–255)</td>
       </tr>
       <tr>
         <td><code>adc &lt;pin&gt;</code> / <code>temp</code></td>
-        <td>อ่านค่าแรงดันแอนะล็อก (mV) / ตรวจวัดอุณหภูมิภายในชิป (°C)</td>
+        <td>อ่านแรงดันขาแอนะล็อก (mV) / อ่านอุณหภูมิชิป (°C)</td>
       </tr>
       <tr>
         <td><b>สแกนบัส I2C</b></td>
         <td><code>i2c scan [sda] [scl]</code></td>
-        <td>สแกนหาอุปกรณ์เซนเซอร์บนบัส I2C เช่น <code>i2c scan 21 22</code></td>
+        <td>ค้นหา Address อุปกรณ์เซนเซอร์บนบัส I2C</td>
       </tr>
       <tr>
         <td rowspan="4"><b>จัดการไฟล์ (Storage)</b></td>
         <td><code>ls [path]</code> / <code>df</code></td>
-        <td>ดูรายชื่อไฟล์ในไดรฟ์ <code>/fs</code> / ตรวจสอบความจุที่ใช้ไปและที่เหลือ</td>
+        <td>แสดงไฟล์ในไดรฟ์ <code>/fs</code> / ดูเนื้อที่ว่างของ Flash</td>
       </tr>
       <tr>
         <td><code>write &lt;file&gt; "&lt;text&gt;"</code></td>
-        <td>สร้างหรือเขียนทับข้อความลงไฟล์ เช่น <code>write /fs/test.txt "hello"</code></td>
+        <td>สร้างหรือเขียนข้อมูลทับลงไฟล์</td>
       </tr>
       <tr>
         <td><code>cat &lt;file&gt;</code> / <code>rm &lt;file&gt;</code></td>
-        <td>เปิดอ่านข้อความในไฟล์ / ลบไฟล์ออกจากระบบ</td>
+        <td>อ่านเนื้อหาในไฟล์ / ลบไฟล์</td>
       </tr>
       <tr>
         <td><code>run &lt;script_path&gt;</code></td>
-        <td>สั่งรันชุดคำสั่งในไฟล์สคริปต์ทีละบรรทัด เช่น <code>run /fs/init.esh</code></td>
+        <td>รันสคริปต์อัตโนมัติทีละบรรทัด เช่น <code>run /fs/init.esh</code></td>
       </tr>
       <tr>
         <td rowspan="3"><b>เครือข่าย (Network)</b></td>
         <td><code>wifi scan</code></td>
-        <td>ค้นหาสัญญาณ Wi-Fi รอบตัว แสดง SSID และความแรงสัญญาณ (RSSI)</td>
+        <td>ค้นหาสัญญาณ Wi-Fi รอบข้าง พร้อมความแรงสัญญาณ (RSSI)</td>
       </tr>
       <tr>
         <td><code>wifi connect &lt;ssid&gt; [pass]</code></td>
-        <td>เชื่อมต่อเครือข่าย Wi-Fi พร้อมบันทึกค่าลง Flash อัตโนมัติ</td>
+        <td>เชื่อมต่อ Wi-Fi และบันทึกค่าลง Flash อัตโนมัติ</td>
       </tr>
       <tr>
         <td><code>ping &lt;host&gt; [count]</code></td>
-        <td>ทดสอบความเร็วและการเชื่อมต่ออินเทอร์เน็ต เช่น <code>ping 8.8.8.8 4</code></td>
+        <td>ทดสอบการเชื่อมต่ออินเทอร์เน็ต เช่น <code>ping 8.8.8.8 4</code></td>
       </tr>
       <tr>
         <td rowspan="2"><b>ตั้งค่าระบบ (Config)</b></td>
         <td><code>config get &lt;key&gt;</code></td>
-        <td>อ่านค่าการตั้งค่าไดนามิก เช่น <code>config get prompt</code>, <code>config get web_pass</code></td>
+        <td>อ่านค่าการตั้งค่าไดนามิก เช่น <code>config get prompt</code></td>
       </tr>
       <tr>
         <td><code>config set &lt;key&gt; &lt;val&gt;</code></td>
-        <td>เปลี่ยนค่าการตั้งค่า เช่น <code>config set web_pass 1234</code>, <code>config set baud 115200</code></td>
+        <td>เปลี่ยนค่าการตั้งค่า เช่น <code>config set web_pass 1234</code></td>
       </tr>
     </tbody>
   </table>
 
   <!-- SECTION 4: OTA UPDATE -->
-  <h2>4. การอัปเกรดเฟิร์มแวร์แบบไร้สาย (Wireless OTA Update)</h2>
-  <p>เมื่อมีการปรับปรุงซอร์สโค้ดในอนาคต สามารถอัปเกรดระบบได้โดยไม่ต้องต่อสายเข้าคอมพิวเตอร์:</p>
+  <h2>4. การอัปเกรดเฟิร์มแวร์ไร้สาย (Wireless OTA Update)</h2>
+  <p>สามารถอัปเกรดโค้ดเวอร์ชันใหม่ได้โดยตรงผ่านระบบเครือข่าย Wi-Fi:</p>
   <ol>
-    <li>ใน VS Code รันคำสั่งคอมไพล์เพื่อสร้างไฟล์ <code>firmware.bin</code>:
+    <li>สั่งคอมไพล์โค้ดใน VS Code:
       <pre><code><span class="prompt-text">PS&gt;</span> pio run</code></pre>
-      ไฟล์เฟิร์มแวร์จะอยู่ที่ <code>.pio/build/esp32dev/firmware.bin</code>
+      จะได้ไฟล์เฟิร์มแวร์อยู่ที่ <code>.pio/build/esp32dev/firmware.bin</code>
     </li>
     <li>เปิดเว็บเบราว์เซอร์ไปที่:
       <pre><code>http://&lt;IP-Address&gt;/update</code></pre>
     </li>
-    <li>กดเลือกไฟล์ <code>firmware.bin</code> แล้วกดปุ่ม <b>Update Firmware</b></li>
-    <li>ระบบจะทำการแฟลชผ่าน Wi-Fi ลงในพาร์ติชันสำรองและรีสตาร์ตเข้าสู่ระบบใหม่โดยอัตโนมัติภายใน 10 วินาที</li>
+    <li>เลือกไฟล์ <code>firmware.bin</code> และกดปุ่ม <b>Update Firmware</b></li>
+    <li>ระบบจะรับข้อมูล เขียนลงพาร์ติชันสำรอง และรีสตาร์ตเข้าสู่ระบบใหม่โดยอัตโนมัติภายใน 10 วินาที</li>
   </ol>
 
-  <div style="text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px solid #cccccc; color: #555555; font-size: 11.5px;">
-    E-Shell v1.0.0 • Developed by LUFFI.H • Target Platform: ESP32 DevKit V1
+  <div style="margin-top: 35px; padding-top: 10px; border-top: 1px solid #000000; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #555555;">
+    E-SHELL v1.0.0 • DEVELOPED BY LUFFI.H • ESP32 DEVKIT V1
   </div>
 
 </body>
