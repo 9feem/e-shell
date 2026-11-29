@@ -8,10 +8,15 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
+#include <vector>
+#include <string>
 
 #define printf eshell::print
 
 namespace eshell {
+
+static std::vector<std::string> s_active_scripts;
+static const size_t MAX_SCRIPT_RECURSION = 3;
 
 bool ScriptEngine::execute_script(const char* filepath) {
     if (!filepath || strlen(filepath) == 0) {
@@ -20,13 +25,29 @@ bool ScriptEngine::execute_script(const char* filepath) {
     }
 
     std::string full_path = FileManager::resolve_path(filepath);
+
+    // 1. Cycle detection: Prevent self-referencing circular loops (e.g. bomb.txt calling bomb.txt)
+    for (const auto& active : s_active_scripts) {
+        if (active == full_path) {
+            printf("\033[1;31mError: Circular script execution detected: '%s' is already active! Aborting.\033[0m\r\n", full_path.c_str());
+            return false;
+        }
+    }
+
+    // 2. Depth limit: Max 3 nested scripts
+    if (s_active_scripts.size() >= MAX_SCRIPT_RECURSION) {
+        printf("\033[1;31mError: Max script nesting depth (%u) reached. Aborting!\033[0m\r\n", (unsigned int)MAX_SCRIPT_RECURSION);
+        return false;
+    }
+
     FILE* f = fopen(full_path.c_str(), "r");
     if (!f) {
         printf("\033[1;31mError: Cannot open script '%s'\033[0m\r\n", filepath);
         return false;
     }
 
-    printf("\r\n\033[1;36m[Script] Executing '%s'...\033[0m\r\n", full_path.c_str());
+    s_active_scripts.push_back(full_path);
+    printf("\r\n\033[1;36m[Script] Executing '%s' (depth %u)...\033[0m\r\n", full_path.c_str(), (unsigned int)s_active_scripts.size());
     printf("--------------------------------------------------\r\n");
 
     char line[256];
@@ -62,6 +83,7 @@ bool ScriptEngine::execute_script(const char* filepath) {
         }
     }
 
+    s_active_scripts.pop_back();
     fclose(f);
     printf("--------------------------------------------------\r\n");
     printf("\033[1;36m[Script] Completed: %d command(s) executed.\033[0m\r\n\r\n", executed_count);

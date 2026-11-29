@@ -36,8 +36,8 @@ static void start_eshell() {
     // 6. Check and run startup script (/fs/init.esh) if present
     ScriptEngine::check_and_run_startup_script();
 
-    // 7. Start Shell Core as a dedicated FreeRTOS task
-    s_shell.start(3072, 5);
+    // 7. Start Shell Core as a dedicated FreeRTOS task with robust 6KB stack
+    s_shell.start(6144, 5);
 }
 
 #if defined(ARDUINO)

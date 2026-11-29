@@ -189,10 +189,21 @@ Type 'help' for available system commands.
       if (e.key === 'Enter') {
         exec(inp.value);
       } else if (e.key === 'ArrowUp') {
-        if (hIdx > 0) { hIdx--; inp.value = hist[hIdx]; }
+        e.preventDefault();
+        if (hist.length > 0) {
+          if (hIdx > 0) hIdx--;
+          else hIdx = 0;
+          inp.value = hist[hIdx];
+        }
       } else if (e.key === 'ArrowDown') {
-        if (hIdx < hist.length - 1) { hIdx++; inp.value = hist[hIdx]; }
-        else { hIdx = hist.length; inp.value = ''; }
+        e.preventDefault();
+        if (hist.length > 0 && hIdx < hist.length - 1) {
+          hIdx++;
+          inp.value = hist[hIdx];
+        } else {
+          hIdx = hist.length;
+          inp.value = '';
+        }
       }
     });
 

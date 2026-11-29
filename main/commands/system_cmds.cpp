@@ -10,6 +10,7 @@
 #include "core/config_defaults.hpp"
 #include "driver/gpio.h"
 #include "driver/i2c.h"
+#include "driver/ledc.h"
 #include "esp_adc/adc_oneshot.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,16 +26,19 @@ void SystemCommands::register_all() {
     auto& reg = CommandRegistry::instance();
     reg.register_command("uptime", "Display system uptime", cmd_uptime);
     reg.register_command("memory", "Display memory information", cmd_memory);
+    reg.register_command("free", "Display memory information (alias for memory)", cmd_memory);
     reg.register_command("system", "Display device information", cmd_system);
     reg.register_command("tasks", "Display FreeRTOS task information", cmd_tasks);
+    reg.register_command("ps", "Display FreeRTOS task information (alias for tasks)", cmd_tasks);
     reg.register_command("reboot", "Restart the ESP32", cmd_reboot);
-    reg.register_command("gpio", "Control GPIO pins (write/read/toggle)", cmd_gpio);
+    reg.register_command("gpio", "Control GPIO pins (write/read/toggle/pwm)", cmd_gpio);
     reg.register_command("adc", "Read analog voltage on pin (adc <pin>)", cmd_adc);
     reg.register_command("temp", "Read internal ESP32 junction temperature", cmd_temp);
     reg.register_command("i2c", "Scan and inspect I2C bus (i2c scan [sda] [scl])", cmd_i2c);
     reg.register_command("config", "Manage persistent settings (set/get/list/delete)", cmd_config);
     reg.register_command("time", "Display real-time clock & NTP time", cmd_time);
     reg.register_command("exec", "Execute script file line by line", cmd_exec);
+    reg.register_command("run", "Execute script file line by line (alias for exec)", cmd_exec);
     reg.register_command("lock", "Enable system write-protection (lock [status])", cmd_lock);
     reg.register_command("unlock", "Disable system write-protection (unlock <password>)", cmd_unlock);
 }
@@ -108,6 +112,38 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
         int next = cur ? 0 : 1;
         gpio_set_level(gpio_pin, next);
         printf("GPIO %d toggled to %d\r\n", pin, next);
+        return 0;
+    } else if (strcmp(action, "pwm") == 0) {
+        if (argc < 4) {
+            printf("Usage: gpio pwm <pin> <duty 0-255>\r\n");
+            return -1;
+        }
+        int duty = atoi(argv[3]);
+        if (duty < 0) duty = 0;
+        if (duty > 255) duty = 255;
+
+        ledc_timer_config_t ledc_timer;
+        memset(&ledc_timer, 0, sizeof(ledc_timer));
+        ledc_timer.speed_mode       = LEDC_LOW_SPEED_MODE;
+        ledc_timer.duty_resolution  = LEDC_TIMER_8_BIT;
+        ledc_timer.timer_num        = LEDC_TIMER_0;
+        ledc_timer.freq_hz          = 5000;
+        ledc_timer.clk_cfg          = LEDC_AUTO_CLK;
+        ledc_timer_config(&ledc_timer);
+
+        ledc_channel_config_t ledc_channel;
+        memset(&ledc_channel, 0, sizeof(ledc_channel));
+        ledc_channel.gpio_num       = pin;
+        ledc_channel.speed_mode     = LEDC_LOW_SPEED_MODE;
+        ledc_channel.channel        = LEDC_CHANNEL_0;
+        ledc_channel.timer_sel      = LEDC_TIMER_0;
+        ledc_channel.duty           = (uint32_t)duty;
+        ledc_channel.hpoint         = 0;
+        ledc_channel_config(&ledc_channel);
+        ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty);
+        ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+
+        printf("GPIO %d PWM configured: duty %d/255 (%.1f%% at 5kHz)\r\n", pin, duty, (duty * 100.0f) / 255.0f);
         return 0;
     }
 
