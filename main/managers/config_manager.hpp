@@ -14,6 +14,10 @@ public:
     static bool remove(const char* key);
     static void list_all();
 
+    static bool is_locked();
+    static void set_locked(bool locked);
+    static bool verify_password(const char* password);
+
 private:
     static const char* NAMESPACE;
 };

@@ -50,7 +50,8 @@
 | **Network & Sync** | `wifi scan`<br>`wifi connect <ssid> [pass]`<br>`wifi status`<br>`wifi disconnect` | Wi-Fi Station & AP connection manager with NVS persistence. |
 | | `ping <host> [count]` | Real-time ICMP network latency tester. |
 | | `ntp sync [server]`, `ntp status` | Dynamic SNTP time synchronization and timezone formatting. |
-| **Dynamic Config** | `config get <key>`<br>`config set <key> <val>`<br>`config dump`<br>`config erase <key>` | Live runtime NVS configuration management without re-flashing. |
+| **Safety & Config** | `lock [status]`<br>`unlock <password>` | System write-protection lock to prevent accidental modification of NVS and storage. |
+| | `config get <key>`<br>`config set <key> <val>`<br>`config list`<br>`config delete <key>` | Live runtime NVS configuration management (write actions require unlock). |
 
 ---
 

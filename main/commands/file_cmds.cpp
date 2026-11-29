@@ -1,6 +1,7 @@
 #include "file_cmds.hpp"
 #include "registry.hpp"
 #include "managers/file_manager.hpp"
+#include "managers/config_manager.hpp"
 #include "core/output.hpp"
 #include "core/config_defaults.hpp"
 #include <stdio.h>
@@ -35,6 +36,11 @@ int FileCommands::cmd_cat(int argc, char** argv) {
 }
 
 int FileCommands::cmd_write(int argc, char** argv) {
+    if (ConfigManager::is_locked()) {
+        printf("\033[1;31m[LOCKED]\033[0m Storage is write-protected to prevent accidental modification.\r\n");
+        printf("Type '\033[1;33munlock <password>\033[0m' to enable file editing.\r\n");
+        return -1;
+    }
     if (argc < 3) {
         printf("Usage: write <filename> \"<text>\"\r\n");
         return -1;
@@ -49,6 +55,11 @@ int FileCommands::cmd_write(int argc, char** argv) {
 }
 
 int FileCommands::cmd_append(int argc, char** argv) {
+    if (ConfigManager::is_locked()) {
+        printf("\033[1;31m[LOCKED]\033[0m Storage is write-protected to prevent accidental modification.\r\n");
+        printf("Type '\033[1;33munlock <password>\033[0m' to enable file editing.\r\n");
+        return -1;
+    }
     if (argc < 3) {
         printf("Usage: append <filename> \"<text>\"\r\n");
         return -1;
@@ -63,6 +74,11 @@ int FileCommands::cmd_append(int argc, char** argv) {
 }
 
 int FileCommands::cmd_rm(int argc, char** argv) {
+    if (ConfigManager::is_locked()) {
+        printf("\033[1;31m[LOCKED]\033[0m Storage is write-protected to prevent accidental modification.\r\n");
+        printf("Type '\033[1;33munlock <password>\033[0m' to enable file deletion.\r\n");
+        return -1;
+    }
     if (argc < 2) {
         printf("Usage: rm <filename>\r\n");
         return -1;
@@ -71,6 +87,11 @@ int FileCommands::cmd_rm(int argc, char** argv) {
 }
 
 int FileCommands::cmd_format(int argc, char** argv) {
+    if (ConfigManager::is_locked()) {
+        printf("\033[1;31m[LOCKED]\033[0m Storage is write-protected to prevent accidental wipe.\r\n");
+        printf("Type '\033[1;33munlock <password>\033[0m' to enable format.\r\n");
+        return -1;
+    }
     return FileManager::format() ? 0 : -1;
 }
 

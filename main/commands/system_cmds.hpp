@@ -16,6 +16,8 @@ public:
     static int cmd_config(int argc, char** argv);
     static int cmd_time(int argc, char** argv);
     static int cmd_exec(int argc, char** argv);
+    static int cmd_lock(int argc, char** argv);
+    static int cmd_unlock(int argc, char** argv);
 };
 
 } // namespace eshell

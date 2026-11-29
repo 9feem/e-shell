@@ -2,6 +2,7 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 #include "core/output.hpp"
+#include "core/config_defaults.hpp"
 #include <stdio.h>
 #include <string.h>
 
@@ -10,6 +11,21 @@
 namespace eshell {
 
 const char* ConfigManager::NAMESPACE = "eshell_cfg";
+static bool s_is_locked = true;
+
+bool ConfigManager::is_locked() {
+    return s_is_locked;
+}
+
+void ConfigManager::set_locked(bool locked) {
+    s_is_locked = locked;
+}
+
+bool ConfigManager::verify_password(const char* password) {
+    if (!password) return false;
+    std::string pass = get_string("web_pass", ESH_DEFAULT_WEB_PASS);
+    return (pass == password);
+}
 
 bool ConfigManager::init() {
     esp_err_t ret = nvs_flash_init();

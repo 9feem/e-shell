@@ -30,6 +30,8 @@ void SystemCommands::register_all() {
     reg.register_command("config", "Manage persistent settings (set/get/list/delete)", cmd_config);
     reg.register_command("time", "Display real-time clock & NTP time", cmd_time);
     reg.register_command("exec", "Execute script file line by line", cmd_exec);
+    reg.register_command("lock", "Enable system write-protection (lock [status])", cmd_lock);
+    reg.register_command("unlock", "Disable system write-protection (unlock <password>)", cmd_unlock);
 }
 
 int SystemCommands::cmd_uptime(int argc, char** argv) {
@@ -209,6 +211,11 @@ int SystemCommands::cmd_config(int argc, char** argv) {
     }
     const char* sub = argv[1];
     if (strcmp(sub, "set") == 0) {
+        if (ConfigManager::is_locked()) {
+            printf("\033[1;31m[LOCKED]\033[0m Configuration is write-protected to prevent accidental modification.\r\n");
+            printf("Type '\033[1;33munlock <password>\033[0m' to enable editing.\r\n");
+            return -1;
+        }
         if (argc < 4) {
             printf("Usage: config set <key> <value>\r\n");
             return -1;
@@ -234,6 +241,11 @@ int SystemCommands::cmd_config(int argc, char** argv) {
         ConfigManager::list_all();
         return 0;
     } else if (strcmp(sub, "delete") == 0) {
+        if (ConfigManager::is_locked()) {
+            printf("\033[1;31m[LOCKED]\033[0m Configuration is write-protected to prevent accidental modification.\r\n");
+            printf("Type '\033[1;33munlock <password>\033[0m' to enable editing.\r\n");
+            return -1;
+        }
         if (argc < 3) {
             printf("Usage: config delete <key>\r\n");
             return -1;
@@ -259,6 +271,32 @@ int SystemCommands::cmd_exec(int argc, char** argv) {
         return -1;
     }
     return ScriptEngine::execute_script(argv[1]) ? 0 : -1;
+}
+
+int SystemCommands::cmd_lock(int argc, char** argv) {
+    if (argc > 1 && strcmp(argv[1], "status") == 0) {
+        printf("System write-protection status: %s\r\n", 
+               ConfigManager::is_locked() ? "\033[1;33mLOCKED\033[0m" : "\033[1;32mUNLOCKED\033[0m");
+        return 0;
+    }
+    ConfigManager::set_locked(true);
+    printf("\033[1;33m[LOCKED]\033[0m System write-protection enabled. Configuration and storage are protected.\r\n");
+    return 0;
+}
+
+int SystemCommands::cmd_unlock(int argc, char** argv) {
+    if (argc < 2) {
+        printf("Usage: unlock <password>\r\n");
+        return -1;
+    }
+    if (ConfigManager::verify_password(argv[1])) {
+        ConfigManager::set_locked(false);
+        printf("\033[1;32m[UNLOCKED]\033[0m System write-protection disabled. You can now modify configuration and files.\r\n");
+        return 0;
+    } else {
+        printf("\033[1;31m[ERROR]\033[0m Incorrect password. Access denied.\r\n");
+        return -1;
+    }
 }
 
 } // namespace eshell
