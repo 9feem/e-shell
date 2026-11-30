@@ -43,10 +43,10 @@ void print(const char* fmt, ...) {
 
     if (s_capture_buf) {
         *s_capture_buf += buf;
+    } else {
+        fputs(buf, stdout);
+        fflush(stdout);
     }
-
-    fputs(buf, stdout);
-    fflush(stdout);
 
     xSemaphoreGive(s_print_mutex);
 }

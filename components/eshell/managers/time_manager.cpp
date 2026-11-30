@@ -50,7 +50,7 @@ std::string TimeManager::get_datetime_string() {
 
     char buf[64];
     if (is_synced()) {
-        strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S (GMT+7)", &timeinfo);
+        strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S (%Z)", &timeinfo);
     } else {
         snprintf(buf, sizeof(buf), "Not synchronized (Uptime mode)");
     }

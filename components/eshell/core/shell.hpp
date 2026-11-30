@@ -50,7 +50,11 @@ private:
     void run();
 
     char line_buffer_[256];
-    char history_buffer_[256];
+    static const size_t MAX_HISTORY = 8;
+    char history_[MAX_HISTORY][256];
+    size_t history_count_;
+    size_t history_head_;
+    int history_browse_idx_;
     size_t line_len_;
     int esc_state_;
     bool last_was_cr_;

@@ -229,6 +229,12 @@ void user_app_init() {
       <td>ปลดล็อกระบบเพื่อให้แก้ไขการตั้งค่าและเขียนไฟล์ได้ (ค่าเริ่มต้น: admin)</td>
     </tr>
     <tr>
+      <td><strong>passwd</strong></td>
+      <td>-</td>
+      <td><code>passwd &lt;new_pass&gt;</code></td>
+      <td>เปลี่ยนรหัสผ่านกลางของระบบและ Web Console (ถูกป้องกันเมื่อ Locked)</td>
+    </tr>
+    <tr>
       <td><strong>config</strong></td>
       <td>-</td>
       <td><code>config &lt;get|set|del&gt; &lt;key&gt; [val]</code></td>
@@ -343,12 +349,16 @@ void user_app_init() {
 
 <h2>3. ระบบป้องกันความปลอดภัย Safety Lock</h2>
 <p>
-E-Shell มาพร้อมกลไก Write Protection ป้องกันการเขียนทับโดยไม่ตั้งใจ (Human Error Prevention):
+E-Shell มาพร้อมกลไก Write Protection ครอบคลุมทั้งการตั้งค่า NVS, เครือข่าย Wi-Fi, และหน่วยความจำแฟลช SPIFFS:
 </p>
 <pre>
 esh:/$ config set mode debug
-[LOCKED] System is write-protected. Configuration changes are blocked.
-Type 'unlock &lt;password&gt;' to make changes.
+[LOCKED] Configuration is write-protected to prevent accidental modification.
+Type 'unlock &lt;password&gt;' to enable editing.
+
+esh:/$ wifi clear
+[LOCKED] Wi-Fi configuration is write-protected to prevent accidental modification.
+Type 'unlock &lt;password&gt;' to enable editing.
 
 esh:/$ touch /fs/data.log
 [LOCKED] Storage is write-protected to prevent accidental modification.
@@ -357,8 +367,8 @@ Type 'unlock &lt;password&gt;' to enable file editing.
 esh:/$ unlock admin
 [UNLOCKED] System write-protection disabled. You can now modify configuration and files.
 
-esh:/$ touch /fs/data.log
-Touched '/fs/data.log'
+esh:/$ passwd mynewpass
+[SUCCESS] System and Web Console password updated successfully.
 
 esh:/$ lock
 [LOCKED] System write-protection enabled. Configuration and storage are protected.
@@ -374,30 +384,43 @@ ESP32 Internal Temperature:
   Fahrenheit : 128 F (Raw: 128)
 </pre>
 
-<h3>4.2 วงจรแปลงสัญญาณแอนะล็อก (ADC Oneshot 12-bit)</h3>
-<p>อ่านค่าแรงดันไฟฟ้าตั้งแต่ 0 ถึง 3.3V (0 ถึง 4095 counts) ผ่านพิน GPIO แอนะล็อก เช่น GPIO 34, 35, 36, 39:</p>
+<h3>4.2 วงจรแปลงสัญญาณแอนะล็อก (ADC Oneshot 12-bit พร้อม eFuse Calibration)</h3>
+<p>อ่านค่าแรงดันไฟฟ้า 0-3.3V (0-4095 counts) ผ่านพินแอนะล็อก (GPIO 32, 33, 34, 35, 36, 39) พร้อมระบบคำนวณชดเชยเส้นกราฟ eFuse อัตโนมัติ:</p>
 <pre>
 esh:/$ adc 34
 ADC Reading (GPIO 34):
-  Raw (12-bit) : 811 / 4095
-  Voltage      : ~653 mV (0.65 V)
+  Raw (12-bit) : 590 / 4095
+  Voltage      : ~626 mV (0.63 V) [Calibrated]
 </pre>
 
-<h3>4.3 ตัวควบคุมสัญญาณ PWM (Hardware LEDC Timer)</h3>
-<p>สร้างความถี่ 5kHz ความละเอียด 8-bit (0-255) สำหรับหรี่ไฟ LED หรือควบคุมความเร็วมอเตอร์:</p>
+<h3>4.3 ตัวควบคุมสัญญาณ PWM (Hardware LEDC Timer) และระบบป้องกันพิน</h3>
+<p>สร้างความถี่ 5kHz ความละเอียด 8-bit (0-255) สำหรับหรี่ไฟ LED หรือควบคุมมอเตอร์ พร้อมระบบป้องกันขา Flash (GPIO 6-11) และขา Input-only (GPIO 34-39):</p>
 <pre>
 esh:/$ gpio pwm 2 128
 GPIO 2 PWM configured: duty 128/255 (50.2% at 5kHz)
+
+esh:/$ gpio pwm 2 stop
+GPIO 2 PWM stopped (Channel 2 released).
+
+esh:/$ gpio write 34 1
+Error: GPIO 34 is an input-only pin on ESP32 (no output driver).
+
+esh:/$ gpio write 6 1
+Error: GPIO 6 is reserved for internal SPI Flash memory.
 </pre>
 
 <h2>5. การเชื่อมต่อเครือข่ายและเว็บคอนโซล (Networking & Web Console)</h2>
 <p>
-เมื่อเชื่อมต่อเครือข่าย Wi-Fi สำเร็จ ระบบจะบันทึกการตั้งค่าลง NVS โดยอัตโนมัติ และเริ่มทำงาน HTTP Web Server ที่พอร์ต 80:
+เมื่อเชื่อมต่อเครือข่าย Wi-Fi สำเร็จ ระบบจะบันทึกการตั้งค่าลง NVS โดยอัตโนมัติ และเริ่มทำงาน HTTP Web Server ที่พอร์ต 80 โดยมีระบบรักษาความปลอดภัย REST API และ Token Authentication:
 </p>
 <pre>
 esh:/$ wifi connect MyWiFi password123
-Connecting to 'MyWiFi'...
-Connected! IP Address: 192.168.1.10
+Connecting to Wi-Fi 'MyWiFi'...
+Connected successfully!
+</pre>
+<p>
+REST API Endpoint (เช่น <code>/api/cmd</code> และ <code>/ota</code>) ได้รับการป้องกันสิทธิ์ โดยรองรับทั้ง Session Cookie, Header <code>X-Auth-Token: &lt;password&gt;</code>, หรือ Query Parameter <code>&amp;auth=&lt;password&gt;</code> ป้องกันการสั่งงานจากภายนอกโดยไม่ได้รับอนุญาต
+</p>ected! IP Address: 192.168.1.10
 
 esh:/$ ping 8.8.8.8 3
 PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.

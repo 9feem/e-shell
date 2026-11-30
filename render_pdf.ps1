@@ -1,7 +1,8 @@
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-$htmlPath = "C:\Users\HP\.gemini\antigravity\scratch\e-shell\E-Shell_Manual_v1.0.0.html"
-$pdfPath = "C:\Users\HP\.gemini\antigravity\scratch\e-shell\E-Shell_Manual_v1.0.0.pdf"
+$scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Get-Location }
+$htmlPath = Join-Path $scriptDir "E-Shell_Manual_v1.0.0.html"
+$pdfPath = Join-Path $scriptDir "E-Shell_Manual_v1.0.0.pdf"
 
 if (Test-Path $pdfPath) {
     Remove-Item -Force $pdfPath

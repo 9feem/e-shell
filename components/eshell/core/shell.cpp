@@ -16,9 +16,10 @@
 namespace eshell {
 
 Shell::Shell() 
-    : line_len_(0), esc_state_(0), last_was_cr_(false), task_handle_(nullptr), initialized_(false) {
+    : history_count_(0), history_head_(0), history_browse_idx_(-1),
+      line_len_(0), esc_state_(0), last_was_cr_(false), task_handle_(nullptr), initialized_(false) {
     memset(line_buffer_, 0, sizeof(line_buffer_));
-    memset(history_buffer_, 0, sizeof(history_buffer_));
+    memset(history_, 0, sizeof(history_));
 }
 
 Shell::~Shell() {
@@ -120,23 +121,43 @@ void Shell::run() {
         if (esc_state_ == 2) {
             esc_state_ = 0;
             if (ch == 'A') { // Up Arrow -> Recall history
-                if (strlen(history_buffer_) > 0) {
+                if (history_count_ > 0) {
+                    if (history_browse_idx_ == -1) {
+                        history_browse_idx_ = (history_head_ + MAX_HISTORY - 1) % MAX_HISTORY;
+                    } else {
+                        size_t oldest = (history_head_ + MAX_HISTORY - history_count_) % MAX_HISTORY;
+                        if ((size_t)history_browse_idx_ != oldest) {
+                            history_browse_idx_ = (history_browse_idx_ + MAX_HISTORY - 1) % MAX_HISTORY;
+                        }
+                    }
                     while (line_len_ > 0) {
                         write("\b \b");
                         line_len_--;
                     }
-                    strncpy(line_buffer_, history_buffer_, sizeof(line_buffer_) - 1);
+                    strncpy(line_buffer_, history_[history_browse_idx_], sizeof(line_buffer_) - 1);
                     line_buffer_[sizeof(line_buffer_) - 1] = '\0';
                     line_len_ = strlen(line_buffer_);
                     write(line_buffer_);
                 }
                 continue;
-            } else if (ch == 'B') { // Down Arrow -> Clear line
-                while (line_len_ > 0) {
-                    write("\b \b");
-                    line_len_--;
+            } else if (ch == 'B') { // Down Arrow -> Navigate forward or clear line
+                if (history_browse_idx_ != -1) {
+                    size_t newest = (history_head_ + MAX_HISTORY - 1) % MAX_HISTORY;
+                    while (line_len_ > 0) {
+                        write("\b \b");
+                        line_len_--;
+                    }
+                    if ((size_t)history_browse_idx_ == newest) {
+                        history_browse_idx_ = -1;
+                        line_buffer_[0] = '\0';
+                    } else {
+                        history_browse_idx_ = (history_browse_idx_ + 1) % MAX_HISTORY;
+                        strncpy(line_buffer_, history_[history_browse_idx_], sizeof(line_buffer_) - 1);
+                        line_buffer_[sizeof(line_buffer_) - 1] = '\0';
+                        line_len_ = strlen(line_buffer_);
+                        write(line_buffer_);
+                    }
                 }
-                line_buffer_[0] = '\0';
                 continue;
             }
             continue;
@@ -159,9 +180,16 @@ void Shell::run() {
             if (line_len_ > 0) {
                 line_buffer_[line_len_] = '\0';
 
-                // Save non-empty line to history
-                strncpy(history_buffer_, line_buffer_, sizeof(history_buffer_) - 1);
-                history_buffer_[sizeof(history_buffer_) - 1] = '\0';
+                // Save non-empty line to circular history (avoiding immediate duplicates)
+                bool duplicate = (history_count_ > 0 && 
+                                  strcmp(history_[(history_head_ + MAX_HISTORY - 1) % MAX_HISTORY], line_buffer_) == 0);
+                if (!duplicate) {
+                    strncpy(history_[history_head_], line_buffer_, sizeof(history_[0]) - 1);
+                    history_[history_head_][sizeof(history_[0]) - 1] = '\0';
+                    history_head_ = (history_head_ + 1) % MAX_HISTORY;
+                    if (history_count_ < MAX_HISTORY) history_count_++;
+                }
+                history_browse_idx_ = -1;
 
                 // Tokenize & execute
                 char* argv[Parser::MAX_ARGS];

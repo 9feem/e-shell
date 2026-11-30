@@ -20,6 +20,7 @@ idf_component_register(
         "managers/script_engine.cpp"
     INCLUDE_DIRS 
         "include"
+    PRIV_INCLUDE_DIRS
         "."
         "core"
         "commands"

@@ -47,14 +47,7 @@ int FileCommands::cmd_touch(int argc, char** argv) {
         printf("Usage: touch <filename>\r\n");
         return -1;
     }
-    std::string full_path = argv[1];
-    if (full_path.find(ESH_FS_MOUNT_POINT) != 0) {
-        if (full_path[0] == '/') {
-            full_path = std::string(ESH_FS_MOUNT_POINT) + full_path;
-        } else {
-            full_path = std::string(ESH_FS_MOUNT_POINT) + "/" + full_path;
-        }
-    }
+    std::string full_path = FileManager::resolve_path(argv[1]);
     FILE* f = fopen(full_path.c_str(), "a");
     if (!f) {
         printf("Error: Cannot touch file '%s'\r\n", full_path.c_str());

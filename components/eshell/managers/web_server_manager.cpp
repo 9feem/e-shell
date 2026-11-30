@@ -145,9 +145,11 @@ Type 'help' for available system commands.
     pInp.addEventListener('keydown', async (e) => {
       if (e.key === 'Enter') {
         try {
-          const r = await fetch('/api/login', { method: 'POST', body: pInp.value });
+          const pass = pInp.value;
+          const r = await fetch('/api/login', { method: 'POST', body: pass });
           if (r.ok) {
             sessionStorage.setItem('esh_auth', '1');
+            sessionStorage.setItem('esh_token', pass);
             checkAuth();
           } else {
             err.textContent = 'Login incorrect';
@@ -173,7 +175,10 @@ Type 'help' for available system commands.
       pr('\nesh:/$ ' + cmd + '\n');
       inp.value = ''; inp.disabled = true;
       try {
-        const r = await fetch('/api/cmd?c=' + encodeURIComponent(cmd));
+        const token = sessionStorage.getItem('esh_token') || '';
+        const r = await fetch('/api/cmd?c=' + encodeURIComponent(cmd) + '&auth=' + encodeURIComponent(token), {
+          headers: { 'X-Auth-Token': token }
+        });
         const out = await r.text();
         pr(out);
       } catch (e) {
@@ -285,6 +290,48 @@ static void url_decode(char* src) {
     *dst = '\0';
 }
 
+static bool is_authorized(httpd_req_t *req) {
+    std::string expected_pass = ConfigManager::get_string("web_pass", ESH_DEFAULT_WEB_PASS);
+    if (expected_pass.empty()) {
+        return true;
+    }
+
+    // 1. Header: X-Auth-Token
+    char token_hdr[64] = {0};
+    if (httpd_req_get_hdr_value_str(req, "X-Auth-Token", token_hdr, sizeof(token_hdr)) == ESP_OK) {
+        if (expected_pass == token_hdr) return true;
+    }
+
+    // 2. Query parameter: auth
+    char query[512] = {0};
+    if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK) {
+        char auth_param[64] = {0};
+        if (httpd_query_key_value(query, "auth", auth_param, sizeof(auth_param)) == ESP_OK) {
+            url_decode(auth_param);
+            if (expected_pass == auth_param) return true;
+        }
+    }
+
+    // 3. Cookie: esh_token=...
+    char cookie_hdr[128] = {0};
+    if (httpd_req_get_hdr_value_str(req, "Cookie", cookie_hdr, sizeof(cookie_hdr)) == ESP_OK) {
+        char* token = strstr(cookie_hdr, "esh_token=");
+        if (token) {
+            token += 10;
+            char extracted[64] = {0};
+            int i = 0;
+            while (token[i] && token[i] != ';' && token[i] != ' ' && i < 63) {
+                extracted[i] = token[i];
+                i++;
+            }
+            extracted[i] = '\0';
+            if (expected_pass == extracted) return true;
+        }
+    }
+
+    return false;
+}
+
 static esp_err_t root_get_handler(httpd_req_t *req) {
     httpd_resp_set_type(req, "text/html");
     httpd_resp_send(req, HTML_PAGE, strlen(HTML_PAGE));
@@ -298,6 +345,12 @@ static esp_err_t ota_get_handler(httpd_req_t *req) {
 }
 
 static esp_err_t ota_post_handler(httpd_req_t *req) {
+    if (!is_authorized(req)) {
+        httpd_resp_set_status(req, "401 Unauthorized");
+        httpd_resp_send(req, "Unauthorized\n", 13);
+        return ESP_OK;
+    }
+
     esp_ota_handle_t ota_handle = 0;
     const esp_partition_t *update_partition = esp_ota_get_next_update_partition(NULL);
 
@@ -359,6 +412,12 @@ static esp_err_t ota_post_handler(httpd_req_t *req) {
 }
 
 static esp_err_t cmd_get_handler(httpd_req_t *req) {
+    if (!is_authorized(req)) {
+        httpd_resp_set_status(req, "401 Unauthorized");
+        httpd_resp_send(req, "\033[1;31m[ERROR]\033[0m 401 Unauthorized: Authentication required.\r\n", HTTPD_RESP_USE_STRLEN);
+        return ESP_OK;
+    }
+
     char query[512] = {0};
     char cmd_param[512] = {0};
 
@@ -399,14 +458,10 @@ static esp_err_t login_post_handler(httpd_req_t *req) {
     char buf[64] = {0};
     int ret = httpd_req_recv(req, buf, sizeof(buf) - 1);
     std::string expected_pass = ConfigManager::get_string("web_pass", ESH_DEFAULT_WEB_PASS);
-    if (ret > 0) {
-        buf[ret] = '\0';
-        if (expected_pass == buf) {
-            httpd_resp_set_type(req, "text/plain");
-            httpd_resp_send(req, "OK", 2);
-            return ESP_OK;
-        }
-    } else if (expected_pass.empty()) {
+    if ((ret > 0 && expected_pass == buf) || expected_pass.empty()) {
+        char cookie_buf[128];
+        snprintf(cookie_buf, sizeof(cookie_buf), "esh_token=%s; Path=/; SameSite=Strict", expected_pass.c_str());
+        httpd_resp_set_hdr(req, "Set-Cookie", cookie_buf);
         httpd_resp_set_type(req, "text/plain");
         httpd_resp_send(req, "OK", 2);
         return ESP_OK;

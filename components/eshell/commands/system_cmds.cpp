@@ -12,6 +12,8 @@
 #include "driver/i2c.h"
 #include "driver/ledc.h"
 #include "esp_adc/adc_oneshot.h"
+#include "esp_adc/adc_cali.h"
+#include "esp_adc/adc_cali_scheme.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,6 +43,7 @@ void SystemCommands::register_all() {
     reg.register_command("run", "Execute script file line by line (alias for exec)", cmd_exec);
     reg.register_command("lock", "Enable system write-protection (lock [status])", cmd_lock);
     reg.register_command("unlock", "Disable system write-protection (unlock <password>)", cmd_unlock);
+    reg.register_command("passwd", "Change system & web password (passwd <new_pass>)", cmd_passwd);
 }
 
 int SystemCommands::cmd_uptime(int argc, char** argv) {
@@ -86,6 +89,17 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
         return -1;
     }
 
+    if (pin >= 6 && pin <= 11) {
+        printf("\033[1;31mError: GPIO %d is reserved for internal SPI Flash memory.\033[0m\r\n", pin);
+        return -1;
+    }
+
+    bool is_input_only = (pin == 34 || pin == 35 || pin == 36 || pin == 39);
+    if (is_input_only && (strcmp(action, "write") == 0 || strcmp(action, "toggle") == 0 || strcmp(action, "pwm") == 0)) {
+        printf("\033[1;31mError: GPIO %d is an input-only pin on ESP32 (no output driver).\033[0m\r\n", pin);
+        return -1;
+    }
+
     gpio_num_t gpio_pin = (gpio_num_t)pin;
 
     if (strcmp(action, "write") == 0) {
@@ -95,8 +109,16 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
         }
         int val = atoi(argv[3]);
         gpio_reset_pin(gpio_pin);
-        gpio_set_direction(gpio_pin, GPIO_MODE_OUTPUT);
-        gpio_set_level(gpio_pin, val ? 1 : 0);
+        esp_err_t err = gpio_set_direction(gpio_pin, GPIO_MODE_OUTPUT);
+        if (err != ESP_OK) {
+            printf("Error: Failed to set GPIO %d direction (%s)\r\n", pin, esp_err_to_name(err));
+            return -1;
+        }
+        err = gpio_set_level(gpio_pin, val ? 1 : 0);
+        if (err != ESP_OK) {
+            printf("Error: Failed to set GPIO %d level (%s)\r\n", pin, esp_err_to_name(err));
+            return -1;
+        }
         printf("GPIO %d output set to %d\r\n", pin, val ? 1 : 0);
         return 0;
     } else if (strcmp(action, "read") == 0) {
@@ -115,8 +137,15 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
         return 0;
     } else if (strcmp(action, "pwm") == 0) {
         if (argc < 4) {
-            printf("Usage: gpio pwm <pin> <duty 0-255>\r\n");
+            printf("Usage: gpio pwm <pin> <duty 0-255|stop>\r\n");
             return -1;
+        }
+        ledc_channel_t ch = (ledc_channel_t)(pin % 8);
+        if (strcmp(argv[3], "stop") == 0) {
+            ledc_stop(LEDC_LOW_SPEED_MODE, ch, 0);
+            gpio_reset_pin(gpio_pin);
+            printf("GPIO %d PWM stopped (Channel %d released).\r\n", pin, (int)ch);
+            return 0;
         }
         int duty = atoi(argv[3]);
         if (duty < 0) duty = 0;
@@ -135,13 +164,13 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
         memset(&ledc_channel, 0, sizeof(ledc_channel));
         ledc_channel.gpio_num       = pin;
         ledc_channel.speed_mode     = LEDC_LOW_SPEED_MODE;
-        ledc_channel.channel        = LEDC_CHANNEL_0;
+        ledc_channel.channel        = ch;
         ledc_channel.timer_sel      = LEDC_TIMER_0;
         ledc_channel.duty           = (uint32_t)duty;
         ledc_channel.hpoint         = 0;
         ledc_channel_config(&ledc_channel);
-        ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty);
-        ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+        ledc_set_duty(LEDC_LOW_SPEED_MODE, ch, duty);
+        ledc_update_duty(LEDC_LOW_SPEED_MODE, ch);
 
         printf("GPIO %d PWM configured: duty %d/255 (%.1f%% at 5kHz)\r\n", pin, duty, (duty * 100.0f) / 255.0f);
         return 0;
@@ -202,10 +231,29 @@ int SystemCommands::cmd_adc(int argc, char** argv) {
         return -1;
     }
 
-    int mv = (raw_val * 3300) / 4095;
+    int mv = 0;
+    bool calibrated = false;
+#if ADC_CALI_SCHEME_LINE_FITTING_SUPPORTED
+    adc_cali_handle_t cali_handle = NULL;
+    adc_cali_line_fitting_config_t cali_config = {};
+    cali_config.unit_id = unit;
+    cali_config.atten = ADC_ATTEN_DB_12;
+    cali_config.bitwidth = ADC_BITWIDTH_12;
+    cali_config.default_vref = 1100;
+    if (adc_cali_create_scheme_line_fitting(&cali_config, &cali_handle) == ESP_OK) {
+        if (adc_cali_raw_to_voltage(cali_handle, raw_val, &mv) == ESP_OK) {
+            calibrated = true;
+        }
+        adc_cali_delete_scheme_line_fitting(cali_handle);
+    }
+#endif
+    if (!calibrated) {
+        mv = (raw_val * 3100) / 4095;
+    }
+
     printf("ADC Reading (GPIO %d):\r\n", pin);
     printf("  Raw (12-bit) : %d / 4095\r\n", raw_val);
-    printf("  Voltage      : ~%d mV (%.2f V)\r\n", mv, (float)mv / 1000.0f);
+    printf("  Voltage      : ~%d mV (%.2f V)%s\r\n", mv, (float)mv / 1000.0f, calibrated ? " [Calibrated]" : "");
     return 0;
 }
 
@@ -236,8 +284,11 @@ int SystemCommands::cmd_i2c(int argc, char** argv) {
         return -1;
     }
 
+    bool driver_was_installed_by_us = false;
     err = i2c_driver_install(I2C_NUM_0, conf.mode, 0, 0, 0);
-    if (err != ESP_OK) {
+    if (err == ESP_OK) {
+        driver_was_installed_by_us = true;
+    } else if (err != ESP_ERR_INVALID_STATE) {
         printf("I2C install error: %s\r\n", esp_err_to_name(err));
         return -1;
     }
@@ -295,7 +346,9 @@ int SystemCommands::cmd_i2c(int argc, char** argv) {
     }
     printf("\r\n");
 
-    i2c_driver_delete(I2C_NUM_0);
+    if (driver_was_installed_by_us) {
+        i2c_driver_delete(I2C_NUM_0);
+    }
     return 0;
 }
 
@@ -396,6 +449,28 @@ int SystemCommands::cmd_unlock(int argc, char** argv) {
         printf("\033[1;31m[ERROR]\033[0m Incorrect password. Access denied.\r\n");
         return -1;
     }
+}
+
+int SystemCommands::cmd_passwd(int argc, char** argv) {
+    if (ConfigManager::is_locked()) {
+        printf("\033[1;31m[LOCKED]\033[0m System write-protection enabled.\r\n");
+        printf("Type '\033[1;33munlock <password>\033[0m' first to change system password.\r\n");
+        return -1;
+    }
+    if (argc < 2) {
+        printf("Usage: passwd <new_password>\r\n");
+        return -1;
+    }
+    if (strlen(argv[1]) < 3) {
+        printf("\033[1;31mError: Password must be at least 3 characters.\033[0m\r\n");
+        return -1;
+    }
+    if (ConfigManager::set("web_pass", argv[1])) {
+        printf("\033[1;32m[SUCCESS]\033[0m System and Web Console password updated successfully.\r\n");
+        return 0;
+    }
+    printf("\033[1;31mError: Failed to save password to NVS.\033[0m\r\n");
+    return -1;
 }
 
 } // namespace eshell

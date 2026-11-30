@@ -1,6 +1,7 @@
 #include "network_cmds.hpp"
 #include "registry.hpp"
 #include "managers/network_manager.hpp"
+#include "managers/config_manager.hpp"
 #include "core/output.hpp"
 #include "ping/ping_sock.h"
 #include "lwip/inet.h"
@@ -156,8 +157,18 @@ int NetworkCommands::cmd_wifi(int argc, char** argv) {
     } else if (strcmp(subcmd, "disconnect") == 0) {
         return NetworkManager::disconnect() ? 0 : -1;
     } else if (strcmp(subcmd, "clear") == 0) {
+        if (ConfigManager::is_locked()) {
+            printf("\033[1;31m[LOCKED]\033[0m Wi-Fi configuration is write-protected to prevent accidental modification.\r\n");
+            printf("Type '\033[1;33munlock <password>\033[0m' to enable editing.\r\n");
+            return -1;
+        }
         return NetworkManager::clear_credentials() ? 0 : -1;
     } else if (strcmp(subcmd, "connect") == 0) {
+        if (ConfigManager::is_locked()) {
+            printf("\033[1;31m[LOCKED]\033[0m Wi-Fi configuration is write-protected to prevent accidental modification.\r\n");
+            printf("Type '\033[1;33munlock <password>\033[0m' to enable editing.\r\n");
+            return -1;
+        }
         if (argc < 3) {
             printf("Error: Missing SSID\r\nUsage: wifi connect <ssid> [password]\r\n");
             return -1;

@@ -35,18 +35,20 @@ esh:/$ ping 8.8.8.8 3
 | Peripheral & Pin testing | Write test loop and re-flash | Run `gpio write`, `gpio pwm`, or `adc` directly from shell |
 | Field diagnostics | Physical USB connection only | Remote Web Terminal access over Wi-Fi (`http://<ip>`) |
 | Batch automation | State machine hardcoding | Execute file scripts (`run /fs/init.esh`) |
-| Accidental modification | No protection | Kernel Safety Lock (`lock` / `unlock`) guarding NVS and Flash |
-| Resource consumption | Heavy framework overhead | Flash usage ~20%, Static RAM ~11% (Leaves >80% free) |
+| Accidental modification | No protection | Kernel Safety Lock (`lock` / `unlock`) guarding NVS, Wi-Fi, and Flash |
+| Resource consumption | Heavy framework overhead | App Flash ~56% (853 KB in 1.5MB OTA partition), Static RAM ~12% |
 
 ---
 
 ## 2. Key Architecture & Features
 
 * **Dual-Console Architecture:** Concurrent execution via USB Serial Terminal (115200 8N1) and HTTP Web Terminal.
-* **Web Terminal UX:** Linux TTY console with session authentication and keyboard history navigation (Arrow Up / Arrow Down).
+* **Web Terminal Security:** Authenticated REST API (`/api/cmd`, `/api/login`, `/ota`) with session tokens and header verification (`X-Auth-Token`).
+* **Circular Command History:** Multi-level ring buffer supporting bash-like history browsing via Arrow Up / Arrow Down.
+* **Hardware Pin Safety:** Automatic boundary checking, rejection of input-only pins (GPIO 34-39) on output modes, and prohibition of internal SPI Flash pins (GPIO 6-11).
+* **Calibrated ADC & Telemetry:** eFuse line-fitting voltage calibration (`adc`), junction temperature monitoring (`temp`), 5kHz LEDC PWM generator (`gpio pwm`).
 * **Zero-Leak Memory Architecture:** 0-byte memory leak delta across sustained stress loops and fuzzing.
 * **Stack Bomb & Recursion Guard:** Call-stack cycle detection preventing infinite self-executing script crashes.
-* **Hardware Telemetry:** Direct junction temperature monitoring (`temp`), 12-bit ADC reading (`adc`), 5kHz LEDC PWM generator (`gpio pwm`).
 * **POSIX-like Flash Storage:** Persistent SPIFFS storage mounted at `/fs` (`ls`, `cat`, `touch`, `write`, `rm`, `df`).
 * **Extensible Microkernel:** Clean Command Registry allowing modular C++ command extensions without kernel modification.
 
@@ -121,8 +123,9 @@ uptime                  # Display system runtime since boot
 reboot                  # Perform clean software CPU reset
 
 # Safety Lock
-lock                    # Enable write-protection on NVS and Flash storage
+lock                    # Enable write-protection on NVS, Wi-Fi, and Flash storage
 unlock <password>       # Disable write-protection (default password: admin)
+passwd <new_password>   # Change unified system and web console password (requires unlock)
 
 # Hardware Control
 gpio write <pin> <0|1>  # Set digital GPIO output high or low

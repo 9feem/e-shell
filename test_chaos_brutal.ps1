@@ -164,7 +164,7 @@ if (($resAdcBad -match "Error" -or $resAdcBad -match "Invalid") -and
 $totalTests++
 Write-Host "`n[Test 6/6] Web Console Hammering (50 rapid REST requests to $EspIp)..." -ForegroundColor Cyan
 $httpErrors = 0
-$url = "http://$EspIp/api/cmd?c=temp"
+$url = "http://$EspIp/api/cmd?c=temp&auth=admin"
 for ($i = 1; $i -le 50; $i++) {
     try {
         $resp = Invoke-RestMethod -Uri $url -TimeoutSec 2 -ErrorAction Stop
