@@ -134,7 +134,7 @@ bool FileManager::read_file(const char* filename) {
 
     char buffer[256];
     while (fgets(buffer, sizeof(buffer), f) != NULL) {
-        fputs(buffer, stdout);
+        printf("%s", buffer);
     }
     printf("\r\n");
     fflush(stdout);
@@ -183,9 +183,9 @@ bool FileManager::delete_file(const char* filename) {
 }
 
 bool FileManager::format() {
-    if (!mounted_) {
-        printf("\033[1;31mError: File system is not mounted.\033[0m\r\n");
-        return false;
+    if (mounted_) {
+        esp_vfs_spiffs_unregister(ESH_FS_PARTITION);
+        mounted_ = false;
     }
     printf("Formatting SPIFFS flash partition... Please wait.\r\n");
     fflush(stdout);
@@ -193,9 +193,11 @@ bool FileManager::format() {
     if (ret == ESP_OK) {
         printf("Flash storage formatted successfully.\r\n");
         fflush(stdout);
+        init();
         return true;
     } else {
         printf("\033[1;31mError: Format failed (%s)\033[0m\r\n", esp_err_to_name(ret));
+        init();
         return false;
     }
 }

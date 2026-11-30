@@ -33,6 +33,7 @@ void SystemCommands::register_all() {
     reg.register_command("tasks", "Display FreeRTOS task information", cmd_tasks);
     reg.register_command("ps", "Display FreeRTOS task information (alias for tasks)", cmd_tasks);
     reg.register_command("reboot", "Restart the ESP32", cmd_reboot);
+    reg.register_command("reset", "Restart the ESP32 (alias for reboot)", cmd_reboot);
     reg.register_command("gpio", "Control GPIO pins (write/read/toggle/pwm)", cmd_gpio);
     reg.register_command("adc", "Read analog voltage on pin (adc <pin>)", cmd_adc);
     reg.register_command("temp", "Read internal ESP32 junction temperature", cmd_temp);
@@ -392,14 +393,14 @@ int SystemCommands::cmd_config(int argc, char** argv) {
     } else if (strcmp(sub, "list") == 0) {
         ConfigManager::list_all();
         return 0;
-    } else if (strcmp(sub, "delete") == 0) {
+    } else if (strcmp(sub, "delete") == 0 || strcmp(sub, "del") == 0) {
         if (ConfigManager::is_locked()) {
             printf("\033[1;31m[LOCKED]\033[0m Configuration is write-protected to prevent accidental modification.\r\n");
             printf("Type '\033[1;33munlock <password>\033[0m' to enable editing.\r\n");
             return -1;
         }
         if (argc < 3) {
-            printf("Usage: config delete <key>\r\n");
+            printf("Usage: config del <key>\r\n");
             return -1;
         }
         if (ConfigManager::remove(argv[2])) {

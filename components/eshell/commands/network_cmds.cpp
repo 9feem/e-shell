@@ -67,6 +67,11 @@ int NetworkCommands::cmd_ifconfig(int argc, char** argv) {
 }
 
 int NetworkCommands::cmd_ping(int argc, char** argv) {
+    if (!NetworkManager::is_connected()) {
+        printf("\033[1;31mError: Wi-Fi is not connected.\033[0m\r\nType 'wifi connect <ssid> <password>' first.\r\n");
+        return -1;
+    }
+
     if (argc < 2) {
         printf("Usage: ping <host> [count]\r\n");
         return -1;

@@ -12,8 +12,10 @@ namespace eshell {
 void BuiltinCommands::register_all() {
     auto& reg = CommandRegistry::instance();
     reg.register_command("help", "Display available commands", cmd_help);
+    reg.register_command("?", "Display available commands (alias for help)", cmd_help);
     reg.register_command("version", "Display software version", cmd_version);
     reg.register_command("clear", "Clear terminal display", cmd_clear);
+    reg.register_command("cls", "Clear terminal display (alias for clear)", cmd_clear);
     reg.register_command("echo", "Display supplied text", cmd_echo);
 }
 
