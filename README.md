@@ -147,21 +147,28 @@ ping <host> [count]     # Send ICMP echo requests and report latency statistics
 
 ---
 
-## 6. Extending with Custom Commands
+## 6. Extending for Your Own Project
 
-New C++ commands can be registered without modifying kernel core:
+E-Shell cleanly separates the **OS Kernel (`components/eshell/`)** from your **Application (`main/`)**. You never need to touch the kernel files.
 
+### Project Layout
+* `components/eshell/` : E-Shell Microkernel & OS subsystems (untouchable OS layer).
+* `main/user_app.cpp`  : **Write your project code here!** (Register commands, tasks, sensor drivers).
+* `main/user_app.hpp`  : User application declarations.
+* `main/main.cpp`      : System entrypoint calling `eshell::init()`, `user_app_init()`, and `eshell::start()`.
+
+### Example: Adding a Custom Command in `main/user_app.cpp`
 ```cpp
-#include "core/registry.hpp"
-#include "core/output.hpp"
+#include "user_app.hpp"
+#include "eshell.hpp"
 
 static int cmd_custom(int argc, char** argv) {
-    eshell::print("Custom command executed.\r\n");
+    eshell::print("Custom project command executed.\r\n");
     return 0;
 }
 
-void register_my_command() {
-    eshell::CommandRegistry::instance().register_command("mycmd", "Command description", cmd_custom);
+void user_app_init() {
+    eshell::register_command("mycmd", "Command description", cmd_custom);
 }
 ```
 
