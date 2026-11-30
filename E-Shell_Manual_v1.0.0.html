@@ -340,8 +340,8 @@ void user_app_init() {
     <tr>
       <td><strong>wifi</strong></td>
       <td>-</td>
-      <td><code>wifi &lt;scan|connect|status|...&gt;</code></td>
-      <td>จัดการการเชื่อมต่อ Wi-Fi (สแกน, เชื่อมต่อ, บันทึกอัตโนมัติ)</td>
+      <td><code>wifi &lt;scan|connect|status|ap|...&gt;</code></td>
+      <td>จัดการการเชื่อมต่อ Wi-Fi (สแกน, เชื่อมต่อ, SoftAP Hotspot, บันทึกอัตโนมัติ)</td>
     </tr>
     <tr>
       <td><strong>ifconfig</strong></td>
@@ -441,11 +441,7 @@ Error: GPIO 6 is reserved for internal SPI Flash memory.
 <pre>
 esh:/$ wifi connect MyWiFi password123
 Connecting to Wi-Fi 'MyWiFi'...
-Connected successfully!
-</pre>
-<p>
-REST API Endpoint (เช่น <code>/api/cmd</code> และ <code>/ota</code>) ได้รับการป้องกันสิทธิ์ โดยรองรับทั้ง Session Cookie, Header <code>X-Auth-Token: &lt;password&gt;</code>, หรือ Query Parameter <code>&amp;auth=&lt;password&gt;</code> ป้องกันการสั่งงานจากภายนอกโดยไม่ได้รับอนุญาต
-</p>ected! IP Address: 192.168.1.10
+Connected successfully! IP Address: 192.168.1.10
 
 esh:/$ ping 8.8.8.8 3
 PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
@@ -457,7 +453,15 @@ PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 61 ms
 </pre>
 <p>
+REST API Endpoint (เช่น <code>/api/cmd</code> และ <code>/ota</code>) ได้รับการป้องกันสิทธิ์ โดยรองรับทั้ง Session Cookie, Header <code>X-Auth-Token: &lt;password&gt;</code>, หรือ Query Parameter <code>&amp;auth=&lt;password&gt;</code> ป้องกันการสั่งงานจากภายนอกโดยไม่ได้รับอนุญาต
+</p>
+<p>
 <strong>การเข้าใช้งานผ่าน Web Browser:</strong> เปิดเบราว์เซอร์ไปที่ <code>http://192.168.1.10</code> ใส่รหัสผ่าน <code>admin</code> เพื่อเปิดเทอร์มินัล รองรับการกดแป้นลูกศรขึ้น/ลง (↑ / ↓) เพื่อเรียกประวัติคำสั่งย้อนหลัง
+</p>
+<p>
+<strong>การใช้งานผ่านโทรศัพท์มือถือ และโหมด SoftAP Hotspot:</strong><br>
+กรณีไม่มีเราเตอร์ Wi-Fi สามารถสั่งเปิด Hotspot ในตัวเครื่องด้วยคำสั่ง <code>wifi ap [SSID] [password]</code> (ค่าเริ่มต้น: <code>EShell-AP</code>, IP: <code>192.168.4.1</code>) โทรศัพท์มือถือสามารถเชื่อมต่อ Wi-Fi นี้แล้วเปิดเบราว์เซอร์ไปที่ <code>http://192.168.4.1</code> เพื่อเข้าใช้งาน Web Console และ OTA Update ได้ทันที หากระบบบูตขึ้นมาโดยยังไม่เคยตั้งค่า Wi-Fi จะเริ่มต้นโหมด <code>EShell-Setup</code> อัตโนมัติ<br>
+สำหรับการติดตั้งครั้งแรกผ่านมือถือ Android หรือเบราว์เซอร์ Chromium สามารถเปิดหน้า <strong>Web Installer</strong> (ESP Web Tools) ที่ <code>docs/installer/index.html</code> เพื่อแฟลชไฟล์ <code>e-shell-v1.0.0-merged.bin</code> เข้าชิปผ่านสาย USB-OTG ได้ในคลิกเดียว
 </p>
 
 <h2>6. ผลการทดสอบความเสถียร (Verification & Stability Audit)</h2>
