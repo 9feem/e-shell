@@ -89,6 +89,11 @@ pio run -t upload
 pio device monitor -b 115200
 ```
 
+#### 4. Mobile & Browser Installation (Zero PC / Single Binary)
+For smartphone installation (Android with USB-OTG) or browser-based flashing:
+* **Web Installer:** Open `docs/installer/index.html` in Chrome/Edge on Desktop or Android and click Install.
+* **Merged Binary:** Generate a consolidated image via `python tools/merge_firmware.py` (or `.\tools\merge_firmware.ps1`) to produce `e-shell-v1.0.0-merged.bin`. Flash to offset `0x0000` using any mobile flash tool (e.g., ESP32 Flasher app).
+
 ---
 
 ## 4. Usage Guide
@@ -162,6 +167,8 @@ wifi connect <s|p>      # Connect to Wi-Fi and save credentials (requires unlock
 wifi status             # Display Wi-Fi connection parameters
 wifi disconnect         # Disconnect from active Wi-Fi network
 wifi clear              # Clear saved Wi-Fi credentials from NVS (requires unlock)
+wifi ap [ssid] [pass]   # Start SoftAP hotspot (default: EShell-AP, IP: 192.168.4.1)
+wifi ap stop            # Stop SoftAP hotspot
 ip                      # Display interface status, IP, Gateway, and Web URL (alias: ifconfig)
 ping <host> [count]     # Send ICMP echo requests and report latency statistics
 

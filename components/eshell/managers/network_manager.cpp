@@ -20,6 +20,9 @@ namespace eshell {
 
 bool NetworkManager::initialized_ = false;
 bool NetworkManager::connected_ = false;
+bool NetworkManager::ap_active_ = false;
+void* NetworkManager::sta_netif_ = nullptr;
+void* NetworkManager::ap_netif_ = nullptr;
 
 static const char* authmode_to_str(wifi_auth_mode_t authmode) {
     switch (authmode) {
@@ -59,7 +62,8 @@ bool NetworkManager::init() {
 
     esp_netif_init();
     esp_event_loop_create_default();
-    esp_netif_create_default_wifi_sta();
+    sta_netif_ = (void*)esp_netif_create_default_wifi_sta();
+    ap_netif_ = (void*)esp_netif_create_default_wifi_ap();
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     esp_wifi_init(&cfg);
@@ -72,19 +76,75 @@ bool NetworkManager::init() {
 
     // Check if Wi-Fi credentials are already saved in NVS
     wifi_config_t saved_cfg = {};
+    bool has_saved_sta = false;
     if (esp_wifi_get_config(WIFI_IF_STA, &saved_cfg) == ESP_OK) {
         if (strlen((char*)saved_cfg.sta.ssid) > 0) {
+            has_saved_sta = true;
             printf("[Wi-Fi] Auto-connecting to saved network '%s'...\r\n", (char*)saved_cfg.sta.ssid);
             esp_wifi_connect();
         }
     }
 
     initialized_ = true;
+
+    if (!has_saved_sta) {
+        printf("[Wi-Fi] No saved network found. Starting fallback SoftAP...\r\n");
+        start_ap("EShell-Setup", "");
+    }
+
     return true;
 }
 
 bool NetworkManager::is_connected() {
     return connected_;
+}
+
+bool NetworkManager::is_ap_active() {
+    return ap_active_;
+}
+
+bool NetworkManager::start_ap(const char* ssid, const char* password) {
+    if (!initialized_) init();
+    if (!ssid || strlen(ssid) == 0) ssid = "EShell-AP";
+
+    wifi_config_t ap_cfg = {};
+    strncpy((char*)ap_cfg.ap.ssid, ssid, sizeof(ap_cfg.ap.ssid) - 1);
+    ap_cfg.ap.ssid_len = strlen(ssid);
+    ap_cfg.ap.channel = 1;
+    ap_cfg.ap.max_connection = 4;
+
+    if (password && strlen(password) >= 8) {
+        strncpy((char*)ap_cfg.ap.password, password, sizeof(ap_cfg.ap.password) - 1);
+        ap_cfg.ap.authmode = WIFI_AUTH_WPA2_PSK;
+    } else {
+        ap_cfg.ap.authmode = WIFI_AUTH_OPEN;
+    }
+
+    esp_wifi_set_mode(WIFI_MODE_APSTA);
+    esp_wifi_set_config(WIFI_IF_AP, &ap_cfg);
+    ap_active_ = true;
+
+    // Start Web Server on AP IP (192.168.4.1)
+    uint16_t web_port = (uint16_t)ConfigManager::get_int("web_port", ESH_DEFAULT_WEB_PORT);
+    WebServerManager::start(web_port);
+
+    printf("SoftAP started successfully.\r\n");
+    printf("  SSID         : %s\r\n", ssid);
+    printf("  Security     : %s\r\n", (ap_cfg.ap.authmode == WIFI_AUTH_OPEN) ? "Open" : "WPA2");
+    printf("  IP Address   : 192.168.4.1\r\n");
+    printf("  Web Console  : http://192.168.4.1:%u\r\n", web_port);
+    return true;
+}
+
+bool NetworkManager::stop_ap() {
+    if (!ap_active_) {
+        printf("SoftAP is not active.\r\n");
+        return true;
+    }
+    esp_wifi_set_mode(WIFI_MODE_STA);
+    ap_active_ = false;
+    printf("SoftAP stopped.\r\n");
+    return true;
 }
 
 bool NetworkManager::scan() {
@@ -199,16 +259,25 @@ void NetworkManager::print_status() {
 
     printf("\r\n\033[1;36mWi-Fi Network Status:\033[0m\r\n");
     printf("--------------------------------------------------\r\n");
-    printf("  Status       : %s\r\n", is_ap_connected ? "\033[1;32mConnected\033[0m" : "\033[1;31mDisconnected\033[0m");
+    printf("  [Station Mode]   : %s\r\n", is_ap_connected ? "\033[1;32mConnected\033[0m" : "\033[1;31mDisconnected\033[0m");
 
     if (is_ap_connected) {
-        printf("  SSID         : %s\r\n", (char*)ap_info.ssid);
-        printf("  RSSI         : %d dBm\r\n", ap_info.rssi);
-        printf("  Channel      : %u\r\n", ap_info.primary);
-        printf("  IP Address   : " IPSTR "\r\n", IP2STR(&ip_info.ip));
-        printf("  Subnet Mask  : " IPSTR "\r\n", IP2STR(&ip_info.netmask));
-        printf("  Gateway      : " IPSTR "\r\n", IP2STR(&ip_info.gw));
-        printf("  Web Console  : http://" IPSTR "\r\n", IP2STR(&ip_info.ip));
+        printf("  SSID             : %s\r\n", (char*)ap_info.ssid);
+        printf("  RSSI             : %d dBm\r\n", ap_info.rssi);
+        printf("  Channel          : %u\r\n", ap_info.primary);
+        printf("  IP Address       : " IPSTR "\r\n", IP2STR(&ip_info.ip));
+        printf("  Subnet Mask      : " IPSTR "\r\n", IP2STR(&ip_info.netmask));
+        printf("  Gateway          : " IPSTR "\r\n", IP2STR(&ip_info.gw));
+        printf("  Web Console      : http://" IPSTR "\r\n", IP2STR(&ip_info.ip));
+    }
+
+    printf("  [SoftAP Mode]    : %s\r\n", ap_active_ ? "\033[1;32mActive\033[0m" : "\033[1;33mInactive\033[0m");
+    if (ap_active_) {
+        wifi_config_t ap_cfg = {};
+        esp_wifi_get_config(WIFI_IF_AP, &ap_cfg);
+        printf("  AP SSID          : %s\r\n", (char*)ap_cfg.ap.ssid);
+        printf("  AP IP Address    : 192.168.4.1\r\n");
+        printf("  AP Web Console   : http://192.168.4.1\r\n");
     }
     printf("--------------------------------------------------\r\n\r\n");
     fflush(stdout);

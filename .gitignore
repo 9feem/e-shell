@@ -2,6 +2,7 @@
 .pio/
 build/
 *.bin
+!docs/installer/*.bin
 *.elf
 *.map
 

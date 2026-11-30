@@ -1,0 +1,14 @@
+{
+  "name": "E-Shell Embedded OS",
+  "version": "1.0.0",
+  "home_assistant_domain": "eshell",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "e-shell-v1.0.0-merged.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

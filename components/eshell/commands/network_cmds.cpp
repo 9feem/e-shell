@@ -149,6 +149,8 @@ int NetworkCommands::cmd_wifi(int argc, char** argv) {
         printf("  wifi status                     - Display current Wi-Fi status\r\n");
         printf("  wifi disconnect                 - Disconnect from Wi-Fi\r\n");
         printf("  wifi clear                      - Clear saved Wi-Fi credentials\r\n");
+        printf("  wifi ap [ssid] [password]       - Start SoftAP hotspot (default: EShell-AP)\r\n");
+        printf("  wifi ap stop                    - Stop SoftAP hotspot\r\n");
         return -1;
     }
 
@@ -161,6 +163,18 @@ int NetworkCommands::cmd_wifi(int argc, char** argv) {
         return 0;
     } else if (strcmp(subcmd, "disconnect") == 0) {
         return NetworkManager::disconnect() ? 0 : -1;
+    } else if (strcmp(subcmd, "ap") == 0) {
+        if (ConfigManager::is_locked()) {
+            printf("\033[1;31m[LOCKED]\033[0m Wi-Fi configuration is write-protected to prevent accidental modification.\r\n");
+            printf("Type '\033[1;33munlock <password>\033[0m' to enable editing.\r\n");
+            return -1;
+        }
+        if (argc >= 3 && strcmp(argv[2], "stop") == 0) {
+            return NetworkManager::stop_ap() ? 0 : -1;
+        }
+        const char* ssid = (argc >= 3) ? argv[2] : "EShell-AP";
+        const char* pass = (argc >= 4) ? argv[3] : "";
+        return NetworkManager::start_ap(ssid, pass) ? 0 : -1;
     } else if (strcmp(subcmd, "clear") == 0) {
         if (ConfigManager::is_locked()) {
             printf("\033[1;31m[LOCKED]\033[0m Wi-Fi configuration is write-protected to prevent accidental modification.\r\n");
