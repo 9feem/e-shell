@@ -128,6 +128,41 @@ E-Shell เป็น Embedded Command Line Operating System และ Extensible
   <li><strong>Zero-Leak Architecture:</strong> ผ่านการทดสอบ Stress Test ต่อเนื่อง มีอัตรา Heap Allocation Delta = 0 bytes คงที่สมบูรณ์</li>
 </ul>
 
+<h3>1.1 โครงสร้างโฟลเดอร์ระบบและการพัฒนาโปรเจกต์ (Modular Component Architecture)</h3>
+<p>
+ระบบ E-Shell v1.0.0 ถูกจัดหมวดหมู่โครงสร้างตามมาตรฐาน ESP-IDF Component อย่างสมบูรณ์ เพื่อแยกส่วนแกนระบบปฏิบัติการ (Core Kernel) ออกจากโค้ดของนักพัฒนา (User Application Layer) อย่างเด็ดขาด:
+</p>
+<pre>
+e-shell/
+|-- components/
+|   `-- eshell/                  [แกนกลางระบบปฏิบัติการ - OS Microkernel & Runtime]
+|       |-- CMakeLists.txt       (คอมโพเนนต์หลัก จัดการ Driver และ Dependencies)
+|       |-- include/eshell.hpp   (Public C++ API Facade สำหรับเรียกใช้งาน)
+|       |-- core/                (Shell Engine, Command Registry, FreeRTOS Tasks)
+|       |-- managers/            (Storage VFS SPIFFS, Network Wi-Fi, Config NVS)
+|       `-- commands/            (ชุดคำสั่งมาตรฐานของระบบมากกว่า 20 คำสั่ง)
+`-- main/                        [ส่วนสำหรับนักพัฒนา - User Application Layer]
+    |-- CMakeLists.txt           (เชื่อมต่อกับคอมโพเนนต์ eshell)
+    |-- user_app.hpp             (ประกาศฟังก์ชันและคำสั่งเฉพาะทางของโปรเจกต์)
+    |-- user_app.cpp             (อิมพลีเมนต์ตรรกะทางธุรกิจและลงทะเบียนคำสั่ง)
+    `-- main.cpp                 (จุดเริ่มต้นระบบ บูตเคอร์เนลและสตาร์ทแอป)
+</pre>
+<p>
+นักพัฒนาสามารถเพิ่มคำสั่งใหม่ลงในระบบได้ทันทีโดยไม่ต้องแก้ไขโค้ดแกนกลาง ผ่าน Public API เช่น:
+</p>
+<pre>
+#include "eshell.hpp"
+
+static int cmd_custom(int argc, char** argv) {
+    eshell::print("Custom business logic executed.\r\n");
+    return 0;
+}
+
+void user_app_init() {
+    eshell::register_command("custom", "คำสั่งเฉพาะทางของโปรเจกต์", cmd_custom);
+}
+</pre>
+
 <h2>2. ตารางสรุปคำสั่งระบบทั้งหมด (Complete Command Reference)</h2>
 <table>
   <thead>
@@ -288,6 +323,18 @@ E-Shell เป็น Embedded Command Line Operating System และ Extensible
       <td>-</td>
       <td><code>ping &lt;host&gt; [count]</code></td>
       <td>ทดสอบการเชื่อมต่อเครือข่ายด้วย ICMP Echo (โดเมนหรือไอพี)</td>
+    </tr>
+    <tr>
+      <td><strong>hello</strong></td>
+      <td>-</td>
+      <td><code>hello [name]</code></td>
+      <td>คำสั่งตัวอย่างส่วนขยาย (User Extension): ทักทายผู้ใช้งานหรือชื่อที่ระบุในพารามิเตอร์</td>
+    </tr>
+    <tr>
+      <td><strong>project</strong></td>
+      <td>-</td>
+      <td><code>project</code></td>
+      <td>คำสั่งตัวอย่างส่วนขยาย (User Extension): แสดงข้อมูลและสถานะโปรเจกต์เฉพาะทางของผู้พัฒนา</td>
     </tr>
   </tbody>
 </table>
