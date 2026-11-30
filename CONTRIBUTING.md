@@ -23,19 +23,18 @@ Contributions to **E-Shell** are welcome, including bug fixes, hardware drivers,
 
 ## 2. Adding a Custom Command
 
-To add a new command, register it with the `CommandRegistry`:
+To add a new command to your application in `main/user_app.cpp`:
 
 ```cpp
-#include "core/registry.hpp"
-#include "core/output.hpp"
+#include "eshell.hpp"
 
 static int cmd_myfeature(int argc, char** argv) {
     eshell::print("My feature executed.\r\n");
     return 0;
 }
 
-void register_my_command() {
-    eshell::CommandRegistry::instance().register_command("myfeature", "Help description", cmd_myfeature);
+void user_app_init() {
+    eshell::register_command("myfeature", "Help description", cmd_myfeature);
 }
 ```
 
