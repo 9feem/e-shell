@@ -117,35 +117,57 @@ Connect using any terminal emulator (PuTTY, Tera Term, screen, or PlatformIO Mon
 # System & Diagnostics
 help                    # List all available commands and syntax
 version                 # Display firmware build, IDF version, and chip revision
-free                    # Show dynamic Heap statistics, Min Ever Free, and SRAM
-ps                      # Display FreeRTOS tasks table (State, Priority, Min Stack)
+system                  # Display device hardware, CPU cores, flash size, and MAC
+free                    # Show dynamic Heap statistics, Min Ever Free, and SRAM (alias: memory)
+ps                      # Display FreeRTOS tasks table (State, Priority, Min Stack) (alias: tasks)
 uptime                  # Display system runtime since boot
-reboot                  # Perform clean software CPU reset
+time                    # Display real-time clock and NTP synchronization status
+echo <text>             # Print supplied text to terminal
+clear                   # Clear terminal display (alias: cls)
+reboot                  # Perform clean software CPU reset (alias: reset)
 
-# Safety Lock
+# Safety Lock & Configuration
 lock                    # Enable write-protection on NVS, Wi-Fi, and Flash storage
 unlock <password>       # Disable write-protection (default password: admin)
 passwd <new_password>   # Change unified system and web console password (requires unlock)
+config get <key>        # Retrieve stored persistent configuration from NVS
+config set <key> <val>  # Store persistent configuration in NVS (requires unlock)
+config list             # List all persistent configuration keys in NVS
+config delete <key>     # Delete configuration key from NVS (requires unlock)
 
-# Hardware Control
-gpio write <pin> <0|1>  # Set digital GPIO output high or low
-gpio pwm <pin> <0-255>  # Configure 5kHz hardware PWM duty cycle
-adc <pin>               # Read 12-bit ADC raw value and estimated voltage
+# Hardware Control & Peripherals
+gpio write <pin> <0|1>  # Set digital GPIO output (protected against input-only & flash pins)
+gpio read <pin>         # Read digital GPIO input level
+gpio toggle <pin>       # Toggle digital GPIO output level
+gpio pwm <pin> <0-255>  # Configure 5kHz hardware PWM duty cycle on pin
+gpio pwm <pin> stop     # Stop PWM generation and release channel
+adc <pin>               # Read 12-bit ADC raw value and calibrated voltage
 temp                    # Read on-die junction temperature sensor
+i2c scan [sda] [scl]    # Scan I2C bus addresses (default SDA=21, SCL=22)
 
-# Storage & Scripting (SPIFFS)
-ls /fs                  # List files in flash storage
+# Storage & Scripting (SPIFFS at /fs)
+ls [path]               # List files in directory (default: /fs)
 touch <file>            # Create an empty 0-byte file (requires unlock)
 write <file> "<text>"   # Write or overwrite text file (requires unlock)
+append <file> "<text>"  # Append text to existing file (requires unlock)
 cat <file>              # Print file contents to terminal
 rm <file>               # Delete file from storage (requires unlock)
-df                      # Display flash disk usage and free space
-run <script_file>       # Execute batch script line-by-line
+format                  # Format and wipe flash storage partition (requires unlock)
+df                      # Display flash disk usage and free space (alias: fsinfo)
+run <script_file>       # Execute batch script line-by-line (alias: exec)
 
 # Network
-wifi scan               # Scan nearby Wi-Fi access points
-ip                      # Display interface status, IP, Gateway, and Web URL
+wifi scan               # Scan nearby 2.4 GHz Wi-Fi access points
+wifi connect <s|p>      # Connect to Wi-Fi and save credentials (requires unlock)
+wifi status             # Display Wi-Fi connection parameters
+wifi disconnect         # Disconnect from active Wi-Fi network
+wifi clear              # Clear saved Wi-Fi credentials from NVS (requires unlock)
+ip                      # Display interface status, IP, Gateway, and Web URL (alias: ifconfig)
 ping <host> [count]     # Send ICMP echo requests and report latency statistics
+
+# Custom User Extension (examples in main/user_app.cpp)
+hello [name]            # User application custom greeting command
+project                 # User application project information banner
 ```
 
 ---

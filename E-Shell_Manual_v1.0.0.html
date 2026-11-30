@@ -111,8 +111,9 @@
 <div class="header-box">
   <div class="header-title">E-SHELL OPERATING SYSTEM & MICROKERNEL RUNTIME</div>
   <div class="header-meta">
-    Document ID: ES-MAN-001 | Version: 1.0.0 (Release) | Target: ESP32 DevKit V1 (ESP32-D0WD-V3, 240MHz, 4MB Flash)<br>
-    Architecture: FreeRTOS Preemptive Multitasking | Storage: SPIFFS (/fs) + NVS | Communication: UART (115200) & HTTP Web Console
+    Document ID: ES-MAN-001 | Version: 1.0.0 (Release) | Author: LUFFI.H | Target: ESP32 DevKit V1 (ESP32-D0WD-V3, 240MHz, 4MB Flash)<br>
+    Architecture: FreeRTOS Preemptive Multitasking | Memory: Static RAM 12.1% (~39.5 KB), App Flash 56.6% (~853 KB in 1.5MB OTA Partition)<br>
+    Storage: SPIFFS 1MB (/fs) + NVS (4KB) | Communication: Serial UART (115200 8N1) & HTTP Web Console (Port 80)
   </div>
 </div>
 
@@ -187,16 +188,34 @@ void user_app_init() {
       <td>ล้างหน้าจอเทอร์มินัล (ANSI clear escape code)</td>
     </tr>
     <tr>
+      <td><strong>echo</strong></td>
+      <td>-</td>
+      <td><code>echo &lt;text&gt;</code></td>
+      <td>แสดงผลข้อความที่กำหนดออกทางคอนโซล</td>
+    </tr>
+    <tr>
       <td><strong>version</strong></td>
       <td>-</td>
       <td><code>version</code></td>
       <td>แสดงเวอร์ชัน E-Shell, IDF, Chip Model และสถานะการคอมไพล์</td>
     </tr>
     <tr>
+      <td><strong>system</strong></td>
+      <td>-</td>
+      <td><code>system</code></td>
+      <td>แสดงข้อมูลจำเพาะฮาร์ดแวร์, ชิป, สถาปัตยกรรม CPU, ขนาด Flash และ MAC Address</td>
+    </tr>
+    <tr>
       <td><strong>uptime</strong></td>
       <td>-</td>
       <td><code>uptime</code></td>
-      <td>แสดงระยะเวลาที่ระบบทำงานต่อเนื่องตั้งแต่บูต (ชม./นาที/วินาที)</td>
+      <td>แสดงระยะเวลาที่ระบบทำงานต่อเนื่องตั้งแต่บูต (วัน/ชม./นาที/วินาที)</td>
+    </tr>
+    <tr>
+      <td><strong>time</strong></td>
+      <td>-</td>
+      <td><code>time</code></td>
+      <td>แสดงเวลาจริงของระบบ (RTC) และสถานะการซิงก์เวลาโลกผ่านเครือข่าย NTP</td>
     </tr>
     <tr>
       <td><strong>reboot</strong></td>
@@ -257,6 +276,12 @@ void user_app_init() {
       <td>-</td>
       <td><code>gpio &lt;read|write|pwm&gt; &lt;pin&gt; [val]</code></td>
       <td>ควบคุมขาสัญญาณดิจิทัล หรือสร้างสัญญาณ PWM 5kHz (duty 0-255)</td>
+    </tr>
+    <tr>
+      <td><strong>i2c</strong></td>
+      <td>-</td>
+      <td><code>i2c scan [sda] [scl]</code></td>
+      <td>สแกนหาอุปกรณ์บนบัส I2C (ค่าเริ่มต้น SDA=21, SCL=22) พร้อมระบุชนิดอุปกรณ์</td>
     </tr>
     <tr>
       <td><strong>fsinfo</strong></td>
@@ -496,7 +521,7 @@ PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 </table>
 
 <div style="margin-top: 30px; border-top: 1px solid #999999; padding-top: 8px; font-size: 8.5pt; color: #555555; text-align: center;">
-  E-Shell Operating System Specification & Manual | Document ID: ES-MAN-001 | Local Working Build
+  E-Shell Operating System Specification & Manual | Document ID: ES-MAN-001 | Release Build (v1.0.0)
 </div>
 
 </body>
