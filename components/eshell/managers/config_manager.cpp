@@ -118,7 +118,14 @@ void ConfigManager::list_all() {
         nvs_entry_info(it, &info);
         std::string val;
         get(info.key, val);
-        printf("  \033[1;33m%-20s\033[0m = %s\r\n", info.key, val.c_str());
+        bool is_sensitive = (strstr(info.key, "pass") != nullptr ||
+                             strstr(info.key, "secret") != nullptr ||
+                             strstr(info.key, "token") != nullptr);
+        if (is_sensitive) {
+            printf("  \033[1;33m%-20s\033[0m = ********\r\n", info.key);
+        } else {
+            printf("  \033[1;33m%-20s\033[0m = %s\r\n", info.key, val.c_str());
+        }
         count++;
         res = nvs_entry_next(&it);
     }

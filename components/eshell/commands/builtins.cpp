@@ -20,6 +20,18 @@ void BuiltinCommands::register_all() {
 }
 
 int BuiltinCommands::cmd_help(int argc, char** argv) {
+    if (argc >= 2) {
+        const Command* cmd = CommandRegistry::instance().find(argv[1]);
+        if (cmd) {
+            printf("\r\nCommand     : \033[1;33m%s\033[0m\r\n", cmd->name);
+            printf("Description : %s\r\n\r\n", cmd->description);
+            return 0;
+        } else {
+            printf("\033[1;31mUnknown command: %s\033[0m\r\nType 'help' to list all commands.\r\n", argv[1]);
+            return -1;
+        }
+    }
+
     const auto& cmds = CommandRegistry::instance().get_commands();
     printf("\r\n\033[1;36mAvailable Commands (%lu):\033[0m\r\n", (unsigned long)cmds.size());
     printf("--------------------------------------------------\r\n");

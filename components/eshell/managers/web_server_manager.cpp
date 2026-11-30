@@ -97,20 +97,20 @@ static const char HTML_PAGE[] = R"rawliteral(
 <body>
   <div id="wrap">
     <div id="top">
-      <span>Linux eshell 5.15.0-esp32 (tty1)</span>
+      <span>E-Shell v1.0.0 (FreeRTOS)</span>
       <span><a href="/update">[OTA Update]</a></span>
     </div>
 
     <!-- Login screen -->
     <div id="login-box" style="display:none;">
-      <p>E-Shell Embedded Linux Console</p>
+      <p>E-Shell Embedded Web Console</p>
       <p style="margin-top:10px;">eshell login: <b>admin</b></p>
       <p style="margin-top:6px;">Password: <input type="password" id="pass" autofocus /> <span id="err" style="color:#f44;"></span></p>
     </div>
 
     <!-- Main terminal -->
     <div id="main-term" style="display:none; flex:1; flex-direction:column; overflow:hidden;">
-      <div id="term">Linux eshell 5.15.0-esp32 (rev v3.0) 240MHz
+      <div id="term">E-Shell v1.0.0 (Core Platform) ESP32-D0WD-V3 240MHz
 Type 'help' for available system commands.
 </div>
       <div id="cmd-line">
@@ -166,7 +166,8 @@ Type 'help' for available system commands.
 
     async function exec(cmd) {
       if (!cmd.trim()) { pr('\nesh:/$ '); return; }
-      if (cmd.trim() === 'clear') {
+      const c = cmd.trim();
+      if (c === 'clear' || c === 'cls') {
         hist.push(cmd); hIdx = hist.length;
         t.textContent = ''; inp.value = '';
         return;
@@ -532,6 +533,22 @@ bool WebServerManager::start(uint16_t port) {
         .user_ctx  = NULL
     };
     httpd_register_uri_handler(server, &ota_post_uri);
+
+    httpd_uri_t ota_alias_get = {
+        .uri       = "/ota",
+        .method    = HTTP_GET,
+        .handler   = ota_get_handler,
+        .user_ctx  = NULL
+    };
+    httpd_register_uri_handler(server, &ota_alias_get);
+
+    httpd_uri_t ota_alias_post = {
+        .uri       = "/ota",
+        .method    = HTTP_POST,
+        .handler   = ota_post_handler,
+        .user_ctx  = NULL
+    };
+    httpd_register_uri_handler(server, &ota_alias_post);
 
     httpd_uri_t cmd_uri = {
         .uri       = "/api/cmd",

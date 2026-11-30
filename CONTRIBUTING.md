@@ -40,7 +40,7 @@ void user_app_init() {
 
 ### Engineering Rules:
 - **Zero Memory Leaks:** Ensure all allocated memory is properly freed.
-- **Safety Lock Integration:** If modifying persistent NVS or SPIFFS, verify `ConfigManager::is_locked()`.
+- **Safety Lock Integration:** If modifying persistent NVS or SPIFFS, verify `eshell::is_locked()`.
 - **Non-blocking Execution:** Do not block the primary shell loop indefinitely.
 
 ---
