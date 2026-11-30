@@ -120,7 +120,7 @@ Connect using any terminal emulator (PuTTY, Tera Term, screen, or PlatformIO Mon
 
 ```bash
 # System & Diagnostics
-help                    # List all available commands and syntax
+help [command]          # List all available commands or syntax for a command (alias: ?)
 version                 # Display firmware build, IDF version, and chip revision
 system                  # Display device hardware, CPU cores, flash size, and MAC
 free                    # Show dynamic Heap statistics, Min Ever Free, and SRAM (alias: memory)
@@ -137,8 +137,8 @@ unlock <password>       # Disable write-protection (default password: admin)
 passwd <new_password>   # Change unified system and web console password (requires unlock)
 config get <key>        # Retrieve stored persistent configuration from NVS
 config set <key> <val>  # Store persistent configuration in NVS (requires unlock)
-config list             # List all persistent configuration keys in NVS
-config delete <key>     # Delete configuration key from NVS (requires unlock)
+config list             # List persistent configuration keys in NVS (sensitive keys masked)
+config del <key>        # Delete configuration key from NVS (alias: config delete, requires unlock)
 
 # Hardware Control & Peripherals
 gpio write <pin> <0|1>  # Set digital GPIO output (protected against input-only & flash pins)
