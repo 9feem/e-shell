@@ -3,8 +3,10 @@
 [![Target](https://img.shields.io/badge/Platform-ESP32-000000.svg?style=flat-square)](https://www.espressif.com/)
 [![Framework](https://img.shields.io/badge/Framework-ESP--IDF%20%7C%20FreeRTOS-000000.svg?style=flat-square)](https://docs.espressif.com/)
 [![CI Build](https://img.shields.io/github/actions/workflow/status/9feem/e-shell/build.yml?branch=main&style=flat-square&label=CI%20Build)](https://github.com/9feem/e-shell/actions/workflows/build.yml)
-[![Memory Leak](https://img.shields.io/badge/Memory%20Leak-0%20Bytes%20Delta-000000.svg?style=flat-square)](test_chaos_brutal.ps1)
+[![Memory Leak](https://img.shields.io/badge/Memory%20Leak-0%20Bytes%20Delta-000000.svg?style=flat-square)](tests/test_chaos_brutal.ps1)
 [![License](https://img.shields.io/badge/License-MIT-000000.svg?style=flat-square)](LICENSE)
+
+**Web Portal & One-Click Installer:** https://9feem.github.io/e-shell/ | **Direct Installer:** https://9feem.github.io/e-shell/installer/
 
 A commercial-grade, ultra-lightweight Embedded CLI Operating System and Microkernel Runtime for the ESP32 family. It transforms microcontrollers into interactive, observable systems with real-time command execution over USB Serial and HTTP Web Terminal without requiring repeated firmware recompilation.
 
