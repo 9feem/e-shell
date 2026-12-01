@@ -180,6 +180,13 @@ Type 'help' for available system commands.
         const r = await fetch('/api/cmd?c=' + encodeURIComponent(cmd) + '&auth=' + encodeURIComponent(token), {
           headers: { 'X-Auth-Token': token }
         });
+        if (r.status === 401) {
+          sessionStorage.removeItem('esh_auth');
+          sessionStorage.removeItem('esh_token');
+          err.textContent = 'Session expired or unauthorized. Please login.';
+          checkAuth();
+          return;
+        }
         const out = await r.text();
         pr(out);
       } catch (e) {
@@ -252,8 +259,15 @@ static const char OTA_PAGE[] = R"rawliteral(
       if (!fi.files.length) { st.textContent = 'Error: no file selected'; return; }
       st.textContent = 'Flashing ' + (fi.files[0].size/1024).toFixed(1) + ' KB...';
       try {
-        const r = await fetch('/update', { method: 'POST', body: fi.files[0] });
-        if (r.ok) {
+        const token = sessionStorage.getItem('esh_token') || '';
+        const r = await fetch('/update', {
+          method: 'POST',
+          headers: { 'X-Auth-Token': token },
+          body: fi.files[0]
+        });
+        if (r.status === 401) {
+          st.textContent = 'Error: Unauthorized (401). Please login on the main Shell page first.';
+        } else if (r.ok) {
           st.textContent = 'OK: Flash complete. Rebooting in 8s...';
           setTimeout(() => location.href = '/', 8000);
         } else {

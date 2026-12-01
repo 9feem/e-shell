@@ -24,6 +24,32 @@ extern "C" uint8_t temprature_sens_read(void);
 
 namespace eshell {
 
+static bool parse_int_strict(const char* str, int& out_val) {
+    if (!str || *str == '\0') return false;
+    char* endptr = nullptr;
+    long val = strtol(str, &endptr, 10);
+    if (*endptr != '\0') return false;
+    out_val = (int)val;
+    return true;
+}
+
+static bool validate_gpio_pin(int pin, bool require_output) {
+    if (pin < 0 || pin > 39) {
+        printf("\033[1;31mError: Invalid GPIO pin %d (ESP32 supports 0-39)\033[0m\r\n", pin);
+        return false;
+    }
+    if (pin >= 6 && pin <= 11) {
+        printf("\033[1;31mError: GPIO %d is reserved for internal SPI Flash memory.\033[0m\r\n", pin);
+        return false;
+    }
+    bool is_input_only = (pin == 34 || pin == 35 || pin == 36 || pin == 39);
+    if (require_output && is_input_only) {
+        printf("\033[1;31mError: GPIO %d is an input-only pin on ESP32 (no output driver).\033[0m\r\n", pin);
+        return false;
+    }
+    return true;
+}
+
 void SystemCommands::register_all() {
     auto& reg = CommandRegistry::instance();
     reg.register_command("uptime", "Display system uptime", cmd_uptime);
@@ -75,29 +101,23 @@ int SystemCommands::cmd_reboot(int argc, char** argv) {
 int SystemCommands::cmd_gpio(int argc, char** argv) {
     if (argc < 3) {
         printf("Usage:\r\n");
-        printf("  gpio write <pin> <0|1>  - Set pin output level\r\n");
-        printf("  gpio read <pin>        - Read pin input level\r\n");
-        printf("  gpio toggle <pin>      - Toggle pin output level\r\n");
+        printf("  gpio write <pin> <0|1>         - Set pin output level\r\n");
+        printf("  gpio read <pin>                - Read pin input level\r\n");
+        printf("  gpio toggle <pin>              - Toggle pin output level\r\n");
+        printf("  gpio pwm <pin> <0-255|stop>    - Configure 5kHz PWM or stop\r\n");
         printf("Example (Onboard LED): gpio write 2 1\r\n");
         return -1;
     }
 
     const char* action = argv[1];
-    int pin = atoi(argv[2]);
-
-    if (pin < 0 || pin > 39) {
-        printf("\033[1;31mError: Invalid GPIO pin %d (ESP32 supports 0-39)\033[0m\r\n", pin);
+    int pin = 0;
+    if (!parse_int_strict(argv[2], pin)) {
+        printf("\033[1;31mError: Invalid GPIO pin '%s' (must be a number 0-39)\033[0m\r\n", argv[2]);
         return -1;
     }
 
-    if (pin >= 6 && pin <= 11) {
-        printf("\033[1;31mError: GPIO %d is reserved for internal SPI Flash memory.\033[0m\r\n", pin);
-        return -1;
-    }
-
-    bool is_input_only = (pin == 34 || pin == 35 || pin == 36 || pin == 39);
-    if (is_input_only && (strcmp(action, "write") == 0 || strcmp(action, "toggle") == 0 || strcmp(action, "pwm") == 0)) {
-        printf("\033[1;31mError: GPIO %d is an input-only pin on ESP32 (no output driver).\033[0m\r\n", pin);
+    bool needs_output = (strcmp(action, "write") == 0 || strcmp(action, "toggle") == 0 || strcmp(action, "pwm") == 0);
+    if (!validate_gpio_pin(pin, needs_output)) {
         return -1;
     }
 
@@ -196,7 +216,11 @@ int SystemCommands::cmd_adc(int argc, char** argv) {
         printf("  Common ADC pins: 32, 33, 34, 35, 36, 39\r\n");
         return -1;
     }
-    int pin = atoi(argv[1]);
+    int pin = 0;
+    if (!parse_int_strict(argv[1], pin)) {
+        printf("\033[1;31mError: Invalid ADC pin '%s' (must be a GPIO number)\033[0m\r\n", argv[1]);
+        return -1;
+    }
     adc_unit_t unit;
     adc_channel_t channel;
     esp_err_t err = adc_oneshot_io_to_channel((int)pin, &unit, &channel);
@@ -268,8 +292,23 @@ int SystemCommands::cmd_i2c(int argc, char** argv) {
         return -1;
     }
 
-    int sda = (argc >= 3) ? atoi(argv[2]) : def_sda;
-    int scl = (argc >= 4) ? atoi(argv[3]) : def_scl;
+    int sda = def_sda;
+    int scl = def_scl;
+    if (argc >= 3 && !parse_int_strict(argv[2], sda)) {
+        printf("\033[1;31mError: Invalid SDA pin '%s'\033[0m\r\n", argv[2]);
+        return -1;
+    }
+    if (argc >= 4 && !parse_int_strict(argv[3], scl)) {
+        printf("\033[1;31mError: Invalid SCL pin '%s'\033[0m\r\n", argv[3]);
+        return -1;
+    }
+    if (!validate_gpio_pin(sda, true) || !validate_gpio_pin(scl, true)) {
+        return -1;
+    }
+    if (sda == scl) {
+        printf("\033[1;31mError: SDA and SCL cannot be the same GPIO pin (%d).\033[0m\r\n", sda);
+        return -1;
+    }
 
     i2c_config_t conf = {};
     conf.mode = I2C_MODE_MASTER;
@@ -381,6 +420,14 @@ int SystemCommands::cmd_config(int argc, char** argv) {
     } else if (strcmp(sub, "get") == 0) {
         if (argc < 3) {
             printf("Usage: config get <key>\r\n");
+            return -1;
+        }
+        bool is_sensitive = (strstr(argv[2], "pass") != nullptr ||
+                             strstr(argv[2], "secret") != nullptr ||
+                             strstr(argv[2], "token") != nullptr);
+        if (is_sensitive && ConfigManager::is_locked()) {
+            printf("\033[1;31m[LOCKED]\033[0m Sensitive configuration key '%s' is protected.\r\n", argv[2]);
+            printf("Type '\033[1;33munlock <password>\033[0m' to view sensitive values.\r\n");
             return -1;
         }
         std::string val;

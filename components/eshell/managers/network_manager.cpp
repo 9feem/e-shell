@@ -113,7 +113,11 @@ bool NetworkManager::start_ap(const char* ssid, const char* password) {
     ap_cfg.ap.channel = 1;
     ap_cfg.ap.max_connection = 4;
 
-    if (password && strlen(password) >= 8) {
+    if (password && strlen(password) > 0) {
+        if (strlen(password) < 8) {
+            printf("\033[1;31mError: SoftAP password must be at least 8 characters for WPA2 (or omit for Open AP).\033[0m\r\n");
+            return false;
+        }
         strncpy((char*)ap_cfg.ap.password, password, sizeof(ap_cfg.ap.password) - 1);
         ap_cfg.ap.authmode = WIFI_AUTH_WPA2_PSK;
     } else {
