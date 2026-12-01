@@ -10,6 +10,7 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include <stdio.h>
 #include <string.h>
 #include <string>
@@ -374,6 +375,12 @@ static esp_err_t ota_post_handler(httpd_req_t *req) {
         return ESP_FAIL;
     }
 
+    if (req->content_len <= 0 || (size_t)req->content_len > update_partition->size) {
+        httpd_resp_set_status(req, "400 Bad Request");
+        httpd_resp_send(req, "Invalid firmware image size\n", 28);
+        return ESP_FAIL;
+    }
+
     esp_err_t err = esp_ota_begin(update_partition, OTA_SIZE_UNKNOWN, &ota_handle);
     if (err != ESP_OK) {
         httpd_resp_send_500(req);
@@ -426,11 +433,17 @@ static esp_err_t ota_post_handler(httpd_req_t *req) {
     return ESP_OK;
 }
 
+static SemaphoreHandle_t s_web_cmd_mutex = nullptr;
+
 static esp_err_t cmd_get_handler(httpd_req_t *req) {
     if (!is_authorized(req)) {
         httpd_resp_set_status(req, "401 Unauthorized");
         httpd_resp_send(req, "\033[1;31m[ERROR]\033[0m 401 Unauthorized: Authentication required.\r\n", HTTPD_RESP_USE_STRLEN);
         return ESP_OK;
+    }
+
+    if (!s_web_cmd_mutex) {
+        s_web_cmd_mutex = xSemaphoreCreateMutex();
     }
 
     char query[512] = {0};
@@ -443,18 +456,17 @@ static esp_err_t cmd_get_handler(httpd_req_t *req) {
     url_decode(cmd_param);
 
     std::string captured_output;
+    captured_output.reserve(1024);
     if (strlen(cmd_param) > 0) {
-        char line_copy[512];
-        strncpy(line_copy, cmd_param, sizeof(line_copy) - 1);
-        line_copy[sizeof(line_copy) - 1] = '\0';
-
         char* argv[Parser::MAX_ARGS];
-        int argc = Parser::tokenize(line_copy, argv, Parser::MAX_ARGS);
+        int argc = Parser::tokenize(cmd_param, argv, Parser::MAX_ARGS);
 
         if (argc > 0) {
+            if (s_web_cmd_mutex) xSemaphoreTake(s_web_cmd_mutex, portMAX_DELAY);
             set_capture_buffer(&captured_output);
             int status = CommandRegistry::instance().execute(argc, argv);
             release_capture_buffer();
+            if (s_web_cmd_mutex) xSemaphoreGive(s_web_cmd_mutex);
 
             if (status != 0 && status != -1) {
                 char err_buf[64];

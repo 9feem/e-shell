@@ -33,6 +33,27 @@ static bool parse_int_strict(const char* str, int& out_val) {
     return true;
 }
 
+static int s_pwm_pins[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+
+static int find_pwm_channel(int pin) {
+    for (int i = 0; i < 8; ++i) {
+        if (s_pwm_pins[i] == pin) return i;
+    }
+    return -1;
+}
+
+static int alloc_pwm_channel(int pin) {
+    int existing = find_pwm_channel(pin);
+    if (existing >= 0) return existing;
+    for (int i = 0; i < 8; ++i) {
+        if (s_pwm_pins[i] == -1) {
+            s_pwm_pins[i] = pin;
+            return i;
+        }
+    }
+    return -1;
+}
+
 static bool validate_gpio_pin(int pin, bool require_output) {
     if (pin < 0 || pin > 39) {
         printf("\033[1;31mError: Invalid GPIO pin %d (ESP32 supports 0-39)\033[0m\r\n", pin);
@@ -161,13 +182,24 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
             printf("Usage: gpio pwm <pin> <duty 0-255|stop>\r\n");
             return -1;
         }
-        ledc_channel_t ch = (ledc_channel_t)(pin % 8);
         if (strcmp(argv[3], "stop") == 0) {
-            ledc_stop(LEDC_LOW_SPEED_MODE, ch, 0);
+            int ch_idx = find_pwm_channel(pin);
+            if (ch_idx < 0) {
+                printf("GPIO %d PWM is not active.\r\n", pin);
+                return 0;
+            }
+            ledc_stop(LEDC_LOW_SPEED_MODE, (ledc_channel_t)ch_idx, 0);
             gpio_reset_pin(gpio_pin);
-            printf("GPIO %d PWM stopped (Channel %d released).\r\n", pin, (int)ch);
+            s_pwm_pins[ch_idx] = -1;
+            printf("GPIO %d PWM stopped (Channel %d released).\r\n", pin, ch_idx);
             return 0;
         }
+        int ch_idx = alloc_pwm_channel(pin);
+        if (ch_idx < 0) {
+            printf("\033[1;31mError: All 8 PWM channels are in use. Stop an active channel first.\033[0m\r\n");
+            return -1;
+        }
+        ledc_channel_t ch = (ledc_channel_t)ch_idx;
         int duty = atoi(argv[3]);
         if (duty < 0) duty = 0;
         if (duty > 255) duty = 255;

@@ -10,6 +10,7 @@
 #include "managers/network_manager.hpp"
 #include "managers/config_manager.hpp"
 #include "managers/script_engine.hpp"
+#include "esp_ota_ops.h"
 
 namespace eshell {
 
@@ -53,6 +54,9 @@ void start(uint32_t stack_size, uint32_t priority) {
     ScriptEngine::check_and_run_startup_script();
 
     s_shell.start(stack_size, priority);
+
+    // 7. Confirm boot health to cancel OTA rollback if enabled
+    esp_ota_mark_app_valid_cancel_rollback();
 }
 
 } // namespace eshell

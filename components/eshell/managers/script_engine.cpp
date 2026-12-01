@@ -5,6 +5,8 @@
 #include "core/output.hpp"
 #include "core/config_defaults.hpp"
 #include "managers/config_manager.hpp"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -81,6 +83,7 @@ bool ScriptEngine::execute_script(const char* filepath) {
             CommandRegistry::instance().execute(argc, argv);
             executed_count++;
         }
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 
     s_active_scripts.pop_back();

@@ -17,10 +17,10 @@ void init();
 
 /**
  * @brief Launch E-Shell interactive shell task on FreeRTOS.
- * @param stack_size Stack allocation in bytes (default 6144)
+ * @param stack_size Stack allocation in bytes (default 4608)
  * @param priority Task priority (default 5)
  */
-void start(uint32_t stack_size = 6144, uint32_t priority = 5);
+void start(uint32_t stack_size = 4608, uint32_t priority = 5);
 
 /**
  * @brief Register a custom command with E-Shell.

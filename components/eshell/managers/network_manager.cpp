@@ -85,6 +85,7 @@ bool NetworkManager::init() {
 
     esp_wifi_set_mode(WIFI_MODE_STA);
     esp_wifi_start();
+    esp_wifi_set_ps(WIFI_PS_NONE); // Zero-jitter 24/7 responsiveness for Web Console & OTA
 
     // Check if Wi-Fi credentials are already saved in NVS
     wifi_config_t saved_cfg = {};
@@ -227,7 +228,18 @@ bool NetworkManager::connect(const char* ssid, const char* password) {
     manual_disconnect_ = false;
     sta_retry_count_ = 0;
     esp_wifi_disconnect();
-    esp_wifi_set_config(WIFI_IF_STA, &wifi_cfg);
+
+    wifi_config_t cur_cfg = {};
+    bool config_changed = true;
+    if (esp_wifi_get_config(WIFI_IF_STA, &cur_cfg) == ESP_OK) {
+        if (strcmp((char*)cur_cfg.sta.ssid, (char*)wifi_cfg.sta.ssid) == 0 &&
+            strcmp((char*)cur_cfg.sta.password, (char*)wifi_cfg.sta.password) == 0) {
+            config_changed = false;
+        }
+    }
+    if (config_changed) {
+        esp_wifi_set_config(WIFI_IF_STA, &wifi_cfg);
+    }
     esp_wifi_connect();
 
     // Wait up to 10 seconds for IP

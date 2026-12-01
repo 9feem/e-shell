@@ -42,7 +42,7 @@ public:
     const std::vector<Command>& get_commands() const { return commands_; }
 
 private:
-    CommandRegistry() = default;
+    CommandRegistry() { commands_.reserve(48); }
     std::vector<Command> commands_;
 };
 
