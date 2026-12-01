@@ -97,7 +97,7 @@ static const char HTML_PAGE[] = R"rawliteral(
 <body>
   <div id="wrap">
     <div id="top">
-      <span>E-Shell v1.0.0 (FreeRTOS)</span>
+      <span>E-Shell v1.0.1 (FreeRTOS)</span>
       <span><a href="/update">[OTA Update]</a></span>
     </div>
 
@@ -110,7 +110,7 @@ static const char HTML_PAGE[] = R"rawliteral(
 
     <!-- Main terminal -->
     <div id="main-term" style="display:none; flex:1; flex-direction:column; overflow:hidden;">
-      <div id="term">E-Shell v1.0.0 (Core Platform) ESP32-D0WD-V3 240MHz
+      <div id="term">E-Shell v1.0.1 (Core Platform) ESP32-D0WD-V3 240MHz
 Type 'help' for available system commands.
 </div>
       <div id="cmd-line">

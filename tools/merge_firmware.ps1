@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $RepoRoot = Resolve-Path "$ScriptDir\.."
 $BuildDir = "$RepoRoot\.pio\build\esp32dev"
-$OutputBin = "$RepoRoot\e-shell-v1.0.0-merged.bin"
+$OutputBin = "$RepoRoot\e-shell-v1.0.1-merged.bin"
 
 $Bootloader = "$BuildDir\bootloader.bin"
 $Partitions = "$BuildDir\partitions.bin"

@@ -54,7 +54,7 @@ static void ping_on_end(esp_ping_handle_t hdl, void *args) {
 
 void NetworkCommands::register_all() {
     auto& reg = CommandRegistry::instance();
-    reg.register_command("wifi", "Manage Wi-Fi (scan/connect/status/disconnect/clear)", cmd_wifi);
+    reg.register_command("wifi", "Manage Wi-Fi (scan/connect/status/ap/disconnect/clear)", cmd_wifi);
     reg.register_command("ping", "Ping an IP host or domain (ping <host> [count])", cmd_ping);
     reg.register_command("ifconfig", "Display network interface status & IP", cmd_ifconfig);
     reg.register_command("ip", "Display network interface status & IP (alias)", cmd_ifconfig);

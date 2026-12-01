@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>E-Shell v1.0.0 Manual & Specification</title>
+  <title>E-Shell v1.0.1 Manual & Specification</title>
   <style>
     @page {
       size: A4;
@@ -111,7 +111,7 @@
 <div class="header-box">
   <div class="header-title">E-SHELL OPERATING SYSTEM & MICROKERNEL RUNTIME</div>
   <div class="header-meta">
-    Document ID: ES-MAN-001 | Version: 1.0.0 (Release) | Author: LUFFI.H | Target: ESP32 DevKit V1 (ESP32-D0WD-V3, 240MHz, 4MB Flash)<br>
+    Document ID: ES-MAN-001 | Version: 1.0.1 (Release) | Author: LUFFI.H | Target: ESP32 DevKit V1 (ESP32-D0WD-V3, 240MHz, 4MB Flash)<br>
     Architecture: FreeRTOS Preemptive Multitasking | Memory: Static RAM 12.1% (~39.5 KB), App Flash 56.6% (~853 KB in 1.5MB OTA Partition)<br>
     Storage: SPIFFS 1MB (/fs) + NVS (4KB) | Communication: Serial UART (115200 8N1) & HTTP Web Console (Port 80)
   </div>
@@ -131,7 +131,7 @@ E-Shell เป็น Embedded Command Line Operating System และ Extensible
 
 <h3>1.1 โครงสร้างโฟลเดอร์ระบบและการพัฒนาโปรเจกต์ (Modular Component Architecture)</h3>
 <p>
-ระบบ E-Shell v1.0.0 ถูกจัดหมวดหมู่โครงสร้างตามมาตรฐาน ESP-IDF Component อย่างสมบูรณ์ เพื่อแยกส่วนแกนระบบปฏิบัติการ (Core Kernel) ออกจากโค้ดของนักพัฒนา (User Application Layer) อย่างเด็ดขาด:
+ระบบ E-Shell v1.0.1 ถูกจัดหมวดหมู่โครงสร้างตามมาตรฐาน ESP-IDF Component อย่างสมบูรณ์ เพื่อแยกส่วนแกนระบบปฏิบัติการ (Core Kernel) ออกจากโค้ดของนักพัฒนา (User Application Layer) อย่างเด็ดขาด:
 </p>
 <pre>
 e-shell/
@@ -461,7 +461,7 @@ REST API Endpoint (เช่น <code>/api/cmd</code> และ <code>/ota</code
 <p>
 <strong>การใช้งานผ่านโทรศัพท์มือถือ และโหมด SoftAP Hotspot:</strong><br>
 กรณีไม่มีเราเตอร์ Wi-Fi สามารถสั่งเปิด Hotspot ในตัวเครื่องด้วยคำสั่ง <code>wifi ap [SSID] [password]</code> (ค่าเริ่มต้น: <code>EShell-AP</code>, IP: <code>192.168.4.1</code>) โทรศัพท์มือถือสามารถเชื่อมต่อ Wi-Fi นี้แล้วเปิดเบราว์เซอร์ไปที่ <code>http://192.168.4.1</code> เพื่อเข้าใช้งาน Web Console และ OTA Update ได้ทันที หากระบบบูตขึ้นมาโดยยังไม่เคยตั้งค่า Wi-Fi จะเริ่มต้นโหมด <code>EShell-Setup</code> อัตโนมัติ<br>
-สำหรับการติดตั้งครั้งแรกผ่านมือถือ Android หรือเบราว์เซอร์ Chromium สามารถเปิดหน้า <strong>Web Installer</strong> (ESP Web Tools) ที่ <code>docs/installer/index.html</code> เพื่อแฟลชไฟล์ <code>e-shell-v1.0.0-merged.bin</code> เข้าชิปผ่านสาย USB-OTG ได้ในคลิกเดียว
+สำหรับการติดตั้งครั้งแรกผ่านมือถือ Android หรือเบราว์เซอร์ Chromium สามารถเปิดหน้า <strong>Web Installer</strong> (ESP Web Tools) ที่ <code>docs/installer/index.html</code> เพื่อแฟลชไฟล์ <code>e-shell-v1.0.1-merged.bin</code> เข้าชิปผ่านสาย USB-OTG ได้ในคลิกเดียว
 </p>
 
 <h2>6. ผลการทดสอบความเสถียร (Verification & Stability Audit)</h2>
@@ -525,7 +525,7 @@ REST API Endpoint (เช่น <code>/api/cmd</code> และ <code>/ota</code
 </table>
 
 <div style="margin-top: 30px; border-top: 1px solid #999999; padding-top: 8px; font-size: 8.5pt; color: #555555; text-align: center;">
-  E-Shell Operating System Specification & Manual | Document ID: ES-MAN-001 | Release Build (v1.0.0)
+  E-Shell Operating System Specification & Manual | Document ID: ES-MAN-001 | Release Build (v1.0.1)
 </div>
 
 </body>

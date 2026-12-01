@@ -1,7 +1,7 @@
 #pragma once
 
 // Centralized System Configuration & Default Fallbacks
-#define ESH_VERSION_STRING     "1.0.0"
+#define ESH_VERSION_STRING     "1.0.1"
 #define ESH_SYSTEM_NAME        "E-Shell"
 #define ESH_AUTHOR             "LUFFI.H"
 #define ESH_DEFAULT_BAUD       115200

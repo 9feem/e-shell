@@ -18,7 +18,7 @@ try {
         while ((Get-Date) -lt $deadline) {
             if ($port.BytesToRead -gt 0) {
                 $out += $port.ReadExisting()
-                if ($out -match "esh:[^>]*>\s*$") { break }
+                if ($out -match "esh:/\$\s*$") { break }
             }
             Start-Sleep -Milliseconds 50
         }
@@ -34,6 +34,10 @@ try {
     Write-Host $f
     $net = Exec-Query $sp "ip"
     Write-Host $net
+    $deviceIp = "192.168.1.10"
+    if ($net -match "IP Address\s*:\s*([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)") {
+        $deviceIp = $Matches[1]
+    }
     $lockCmd = Exec-Query $sp "lock"
     Write-Host $lockCmd
     $lock = Exec-Query $sp "lock status"
@@ -42,18 +46,18 @@ try {
     if ($sp.IsOpen) { $sp.Close() }
 }
 
-Write-Host "`n=== WEB CONSOLE REST API AUDIT (192.168.1.10) ===" -ForegroundColor Cyan
+Write-Host "`n=== WEB CONSOLE REST API AUDIT ($deviceIp) ===" -ForegroundColor Cyan
 try {
     # 1. Test unauthenticated request (must reject)
     try {
-        $null = Invoke-RestMethod -Uri "http://192.168.1.10/api/cmd?c=version" -TimeoutSec 3 -ErrorAction Stop
+        $null = Invoke-RestMethod -Uri "http://$deviceIp/api/cmd?c=version" -TimeoutSec 3 -ErrorAction Stop
         Write-Host "Unauthenticated check: [FAIL] Did not reject unauthorized access" -ForegroundColor Red
     } catch {
         Write-Host "Unauthenticated check: [PASS] Rejected unauthorized request (401)" -ForegroundColor Green
     }
 
     # 2. Test authenticated request with token header
-    $resp = Invoke-RestMethod -Uri "http://192.168.1.10/api/cmd?c=version" -Headers @{ "X-Auth-Token" = "admin" } -TimeoutSec 3
+    $resp = Invoke-RestMethod -Uri "http://$deviceIp/api/cmd?c=version" -Headers @{ "X-Auth-Token" = "admin" } -TimeoutSec 3
     Write-Host "Authenticated HTTP Status : 200 OK" -ForegroundColor Green
     Write-Host "HTTP Response:`n$resp"
 } catch {

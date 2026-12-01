@@ -10,7 +10,7 @@ A commercial-grade, ultra-lightweight Embedded CLI Operating System and Microker
 
 ```text
 ==================================================
-  E-Shell v1.0.0 (Core Platform)
+  E-Shell v1.0.1 (Core Platform)
   Target Platform : ESP32 DevKit V1 (Dual Core 240MHz)
   Type 'help' for a list of available commands.
 ==================================================
@@ -92,7 +92,7 @@ pio device monitor -b 115200
 #### 4. Mobile & Browser Installation (Zero PC / Single Binary)
 For smartphone installation (Android with USB-OTG) or browser-based flashing:
 * **Web Installer:** Open `docs/installer/index.html` in Chrome/Edge on Desktop or Android and click Install.
-* **Merged Binary:** Generate a consolidated image via `python tools/merge_firmware.py` (or `.\tools\merge_firmware.ps1`) to produce `e-shell-v1.0.0-merged.bin`. Flash to offset `0x0000` using any mobile flash tool (e.g., ESP32 Flasher app).
+* **Merged Binary:** Generate a consolidated image via `python tools/merge_firmware.py` (or `.\tools\merge_firmware.ps1`) to produce `e-shell-v1.0.1-merged.bin`. Flash to offset `0x0000` using any mobile flash tool (e.g., ESP32 Flasher app).
 
 ---
 

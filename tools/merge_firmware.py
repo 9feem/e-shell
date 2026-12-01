@@ -25,7 +25,7 @@ def find_esptool():
 def main():
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     build_dir = os.path.join(repo_root, ".pio", "build", "esp32dev")
-    output_bin = os.path.join(repo_root, "e-shell-v1.0.0-merged.bin")
+    output_bin = os.path.join(repo_root, "e-shell-v1.0.1-merged.bin")
 
     bootloader = os.path.join(build_dir, "bootloader.bin")
     partitions = os.path.join(build_dir, "partitions.bin")
