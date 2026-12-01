@@ -54,6 +54,16 @@ static int alloc_pwm_channel(int pin) {
     return -1;
 }
 
+static int release_pwm_if_active(int pin, gpio_num_t gpio_pin) {
+    int ch_idx = find_pwm_channel(pin);
+    if (ch_idx >= 0) {
+        ledc_stop(LEDC_LOW_SPEED_MODE, (ledc_channel_t)ch_idx, 0);
+        gpio_reset_pin(gpio_pin);
+        s_pwm_pins[ch_idx] = -1;
+    }
+    return ch_idx;
+}
+
 static bool validate_gpio_pin(int pin, bool require_output) {
     if (pin < 0 || pin > 39) {
         printf("\033[1;31mError: Invalid GPIO pin %d (ESP32 supports 0-39)\033[0m\r\n", pin);
@@ -150,6 +160,7 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
             return -1;
         }
         int val = atoi(argv[3]);
+        release_pwm_if_active(pin, gpio_pin);
         gpio_reset_pin(gpio_pin);
         esp_err_t err = gpio_set_direction(gpio_pin, GPIO_MODE_OUTPUT);
         if (err != ESP_OK) {
@@ -164,12 +175,14 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
         printf("GPIO %d output set to %d\r\n", pin, val ? 1 : 0);
         return 0;
     } else if (strcmp(action, "read") == 0) {
+        release_pwm_if_active(pin, gpio_pin);
         gpio_reset_pin(gpio_pin);
         gpio_set_direction(gpio_pin, GPIO_MODE_INPUT);
         int lvl = gpio_get_level(gpio_pin);
         printf("GPIO %d input level: %d\r\n", pin, lvl);
         return 0;
     } else if (strcmp(action, "toggle") == 0) {
+        release_pwm_if_active(pin, gpio_pin);
         gpio_reset_pin(gpio_pin);
         gpio_set_direction(gpio_pin, GPIO_MODE_INPUT_OUTPUT);
         int cur = gpio_get_level(gpio_pin);
@@ -183,14 +196,11 @@ int SystemCommands::cmd_gpio(int argc, char** argv) {
             return -1;
         }
         if (strcmp(argv[3], "stop") == 0) {
-            int ch_idx = find_pwm_channel(pin);
+            int ch_idx = release_pwm_if_active(pin, gpio_pin);
             if (ch_idx < 0) {
                 printf("GPIO %d PWM is not active.\r\n", pin);
                 return 0;
             }
-            ledc_stop(LEDC_LOW_SPEED_MODE, (ledc_channel_t)ch_idx, 0);
-            gpio_reset_pin(gpio_pin);
-            s_pwm_pins[ch_idx] = -1;
             printf("GPIO %d PWM stopped (Channel %d released).\r\n", pin, ch_idx);
             return 0;
         }

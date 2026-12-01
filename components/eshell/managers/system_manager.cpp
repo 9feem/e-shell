@@ -7,6 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "core/output.hpp"
+#include "sdkconfig.h"
 #include <stdio.h>
 
 #define printf eshell::print
@@ -52,10 +53,16 @@ void SystemManager::print_system_info() {
     printf("  Target Platform : ESP32 DevKit V1\r\n");
     printf("  Chip Model      : ESP32 (Revision %d)\r\n", chip.revision);
     printf("  CPU Cores       : %d\r\n", chip.cores);
+#ifdef CONFIG_BT_ENABLED
     printf("  Wireless        : %s%s%s\r\n",
            (chip.features & CHIP_FEATURE_WIFI_BGN) ? "Wi-Fi 802.11bgn " : "",
            (chip.features & CHIP_FEATURE_BT) ? "Bluetooth Classic " : "",
            (chip.features & CHIP_FEATURE_BLE) ? "BLE" : "");
+#else
+    printf("  Wireless        : %s%s\r\n",
+           (chip.features & CHIP_FEATURE_WIFI_BGN) ? "Wi-Fi 802.11bgn " : "",
+           (chip.features & (CHIP_FEATURE_BT | CHIP_FEATURE_BLE)) ? "(BT/BLE Disabled in FW)" : "");
+#endif
     printf("  Flash Size      : %lu MB\r\n", (unsigned long)(flash_size / (1024 * 1024)));
     printf("  MAC Address     : %02X:%02X:%02X:%02X:%02X:%02X\r\n",
            mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
