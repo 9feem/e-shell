@@ -3,501 +3,284 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>E-Shell v1.0.1 - Project Presentation</title>
+  <title>E-Shell v1.0.1 - Presentation</title>
   <style>
-    :root {
-      --bg: #0a0c10;
-      --surface: #12161f;
-      --border: #2a3140;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #4ade80;
-      --code-bg: #06080b;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif;
+      background: #000;
+      color: #ccc;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      line-height: 1.55;
       height: 100vh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-    .topbar {
+    .topbar, .controls {
+      padding: 10px 20px;
+      border-bottom: 1px solid #333;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 28px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      font-family: "Courier New", monospace;
-      font-size: 13px;
-      color: var(--muted);
+      font-size: 12px;
+      color: #888;
     }
-    .topbar strong { color: #fff; }
+    .controls {
+      border-bottom: none;
+      border-top: 1px solid #333;
+      justify-content: center;
+      gap: 16px;
+    }
     .stage {
       flex: 1;
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 32px 48px;
+      padding: 20px;
     }
     .slide {
       display: none;
       width: 100%;
-      max-width: 1040px;
+      max-width: 920px;
       height: 100%;
-      max-height: 620px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 40px 48px;
+      max-height: 580px;
+      border: 1px solid #444;
+      padding: 28px 34px;
       flex-direction: column;
       justify-content: space-between;
       overflow-y: auto;
     }
     .slide.active { display: flex; }
-    .slide-kicker {
-      font-family: "Courier New", monospace;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-    h1 {
-      font-size: 38px;
-      line-height: 1.2;
-      color: #fff;
-      margin-bottom: 16px;
-    }
-    h2 {
-      font-size: 26px;
-      line-height: 1.3;
-      color: #fff;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    h3 {
-      font-size: 16px;
-      color: var(--accent);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    p, li {
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--text);
-    }
-    ul, ol { padding-left: 22px; }
-    li { margin-bottom: 8px; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      margin-top: 10px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-top: 10px;
-    }
-    .box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 18px 20px;
-    }
-    .metric {
-      font-family: "Courier New", monospace;
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--green);
-      margin: 6px 0;
-    }
-    .metric-label {
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .kicker { color: #888; font-size: 12px; text-transform: uppercase; margin-bottom: 8px; }
+    h1 { color: #fff; font-size: 24px; font-weight: normal; margin-bottom: 14px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+    h2 { color: #fff; font-size: 18px; font-weight: normal; margin-bottom: 14px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+    h3 { color: #fff; font-size: 14px; font-weight: normal; text-transform: uppercase; margin: 10px 0 6px 0; }
+    p, li { color: #ccc; font-size: 14px; margin-bottom: 6px; }
+    ul { padding-left: 20px; }
     pre {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      padding: 14px 18px;
-      font-family: "Courier New", monospace;
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #cbd5e1;
+      background: #0a0a0a;
+      border: 1px solid #333;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #ddd;
       overflow-x: auto;
-      margin-top: 8px;
+      margin-top: 6px;
     }
-    code {
-      font-family: "Courier New", monospace;
-      background: var(--code-bg);
-      padding: 2px 6px;
-      font-size: 14px;
-      color: var(--accent);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 14px;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      text-align: left;
-    }
-    th {
-      background: var(--bg);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .slide-footer {
-      display: flex;
-      justify-content: space-between;
-      font-family: "Courier New", monospace;
-      font-size: 12px;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      margin-top: 20px;
-    }
-    .controls {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-      padding: 12px 28px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-    }
+    code { color: #fff; background: #111; padding: 1px 4px; border: 1px solid #333; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid #333; padding: 7px 10px; text-align: left; }
+    th { color: #fff; background: #111; font-weight: normal; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .box { border: 1px solid #333; padding: 12px 14px; }
+    .footer { border-top: 1px solid #222; padding-top: 8px; font-size: 12px; color: #666; display: flex; justify-content: space-between; }
     button {
-      background: var(--bg);
+      background: #000;
       color: #fff;
-      border: 1px solid var(--border);
-      padding: 8px 18px;
-      font-family: "Courier New", monospace;
-      font-size: 13px;
+      border: 1px solid #555;
+      padding: 5px 14px;
+      font-family: inherit;
+      font-size: 12px;
       cursor: pointer;
     }
-    button:hover { border-color: var(--accent); color: var(--accent); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .counter {
-      font-family: "Courier New", monospace;
-      font-size: 13px;
-      color: var(--muted);
-      min-width: 90px;
-      text-align: center;
-    }
+    button:hover { background: #fff; color: #000; }
+    button:disabled { opacity: 0.3; cursor: not-allowed; }
     @media print {
       body { overflow: visible; height: auto; background: #fff; color: #000; }
       .topbar, .controls { display: none; }
       .stage { display: block; padding: 0; }
-      .slide {
-        display: flex !important;
-        page-break-after: always;
-        max-width: none;
-        max-height: none;
-        height: 100vh;
-        border: 1px solid #ccc;
-        background: #fff;
-        color: #000;
-      }
-      h1, h2, h3, strong { color: #000; }
-      p, li, td, th { color: #111; }
-      .box, pre { background: #f8fafc; border-color: #cbd5e1; color: #111; }
-      .metric { color: #0f766e; }
+      .slide { display: flex !important; page-break-after: always; max-width: none; max-height: none; height: 100vh; border: 1px solid #000; }
+      h1, h2, h3, th, code { color: #000; background: #fff; border-color: #000; }
+      p, li, td { color: #000; }
+      pre, .box { background: #fff; color: #000; border-color: #000; }
     }
   </style>
 </head>
 <body>
-
   <div class="topbar">
-    <span><strong>E-SHELL v1.0.1</strong> // EMBEDDED CLI OS &amp; MICROKERNEL RUNTIME</span>
-    <span>ESP32-D0WD-V3 (240MHz, 4MB Flash) | Use Arrow Keys [ &lt; / &gt; ]</span>
+    <span>E-SHELL v1.0.1 // PRESENTATION</span>
+    <span>ESP32-D0WD-V3 (240MHz, 4MB Flash) | Keys: Left / Right</span>
   </div>
 
   <div class="stage">
-
-    <!-- SLIDE 1: TITLE -->
     <section class="slide active">
       <div>
-        <div class="slide-kicker">Project Overview // Release v1.0.1</div>
-        <h1>E-Shell: Embedded CLI Operating System &amp; Microkernel Runtime</h1>
-        <p style="font-size: 19px; color: var(--muted); margin-bottom: 28px;">
-          ระบบปฏิบัติการบรรทัดคำสั่งแบบโมดูลาร์สำหรับ ESP32 ที่เปลี่ยนการควบคุมฮาร์ดแวร์ การจัดการไฟล์ เครือข่าย และอัปเดตเฟิร์มแวร์ ให้ทำได้แบบ Real-Time โดยไม่ต้องคอมไพล์ใหม่ทุกครั้ง
-        </p>
-        <div class="grid-3">
+        <div class="kicker">00 // Overview</div>
+        <h1>E-Shell v1.0.1: Embedded CLI OS &amp; Microkernel Runtime</h1>
+        <p>ระบบปฏิบัติการบรรทัดคำสั่งแบบโมดูลาร์สำหรับ ESP32 ควบคุมฮาร์ดแวร์ ไฟล์ เครือข่าย และอัปเดตเฟิร์มแวร์ได้แบบ Real-Time ผ่าน Serial และ Web Console โดยไม่ต้องคอมไพล์ใหม่ทุกครั้ง</p>
+        <div class="grid-2" style="margin-top: 18px;">
           <div class="box">
-            <h3>Target Platform</h3>
-            <p>ESP32 DevKit V1<br>ESP-IDF 6.1.0 / FreeRTOS</p>
+            <h3>Platform</h3>
+            <p>ESP32 DevKit V1 | ESP-IDF 6.1.0 / FreeRTOS</p>
           </div>
           <div class="box">
-            <h3>Control Interfaces</h3>
-            <p>Serial CLI (115200 baud)<br>Web Console &amp; REST API</p>
-          </div>
-          <div class="box">
-            <h3>Deployment</h3>
-            <p>Desktop, Android USB-OTG<br>One-Click Web Installer &amp; OTA</p>
+            <h3>Interfaces</h3>
+            <p>Serial CLI (115200) | Web Console &amp; REST API | OTA</p>
           </div>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>Author: LUFFI.H | SRS Ref: ES-SRS-001</span>
-        <span>Repository: github.com/9feem/e-shell</span>
+      <div class="footer">
+        <span>Author: LUFFI.H | SRS: ES-SRS-001</span>
+        <span>github.com/9feem/e-shell</span>
       </div>
     </section>
 
-    <!-- SLIDE 2: PROBLEM & SOLUTION -->
     <section class="slide">
       <div>
-        <div class="slide-kicker">01 // Problem &amp; Value Proposition</div>
-        <h2>ปัญหาของการพัฒนา Firmware แบบเดิม vs แนวทางของ E-Shell</h2>
+        <div class="kicker">01 // Problem &amp; Solution</div>
+        <h2>ปัญหาแบบเดิม vs แนวทางของ E-Shell</h2>
         <table>
           <thead>
-            <tr>
-              <th style="width: 24%;">หัวข้อ</th>
-              <th style="width: 38%;">การเขียน Firmware แบบดั้งเดิม</th>
-              <th style="width: 38%;">แนวทางของ E-Shell v1.0.1</th>
-            </tr>
+            <tr><th>หัวข้อ</th><th>การพัฒนาแบบดั้งเดิม</th><th>E-Shell v1.0.1</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td><strong>ทดสอบขา GPIO / PWM / ADC</strong></td>
-              <td>ต้องแก้โค้ด คอมไพล์ใหม่ และเสียบสายแฟลชทุกครั้ง</td>
-              <td>พิมพ์คำสั่ง <code>gpio write 2 1</code> หรือ <code>adc 34</code> ตรวจสอบสดได้ทันที</td>
-            </tr>
-            <tr>
-              <td><strong>ตั้งค่า Wi-Fi / Config</strong></td>
-              <td>Hardcode SSID และ Password ไว้ในซอร์สโค้ด</td>
-              <td>ตั้งค่าผ่าน <code>wifi connect</code> หรือ SoftAP และบันทึกถาวรใน NVS</td>
-            </tr>
-            <tr>
-              <td><strong>การตรวจสอบระบบ</strong></td>
-              <td>ต้องเปิด Serial Log ไล่ดูเฉพาะจุดที่เขียน print ไว้</td>
-              <td>ดู Heap, FreeRTOS Tasks, Disk Space, Temperature ได้ตลอดเวลา</td>
-            </tr>
-            <tr>
-              <td><strong>การขยายระบบ</strong></td>
-              <td>โค้ดแอปพลิเคชันปะปนกับโค้ดระบบ จัดการยาก</td>
-              <td>แยก Microkernel ออกจาก User App ผ่าน Public Facade <code>eshell.hpp</code></td>
-            </tr>
+            <tr><td>ทดสอบ GPIO / PWM / ADC</td><td>แก้โค้ด คอมไพล์ แฟลชใหม่ทุกครั้ง</td><td>สั่ง <code>gpio write 2 1</code>, <code>adc 34</code> ได้ทันที</td></tr>
+            <tr><td>ตั้งค่า Wi-Fi / Config</td><td>Hardcode ในซอร์สโค้ด</td><td>ใช้ <code>wifi connect</code> / SoftAP และจำลง NVS</td></tr>
+            <tr><td>ตรวจสอบระบบ</td><td>ไล่ดู Serial Log เฉพาะจุดที่พิมพ์ไว้</td><td>ดู <code>free</code>, <code>ps</code>, <code>df</code>, <code>temp</code> ได้ตลอด</td></tr>
+            <tr><td>โครงสร้างโค้ด</td><td>แอปปะปนกับโค้ดระบบ</td><td>แยก Kernel ออกจาก User App ผ่าน <code>eshell.hpp</code></td></tr>
           </tbody>
         </table>
       </div>
-      <div class="slide-footer">
-        <span>E-Shell v1.0.1 Presentation</span>
-        <span>Slide 2 / 7</span>
-      </div>
+      <div class="footer"><span>E-Shell v1.0.1</span><span>2 / 7</span></div>
     </section>
 
-    <!-- SLIDE 3: ARCHITECTURE -->
     <section class="slide">
       <div>
-        <div class="slide-kicker">02 // System Architecture (Option 2 Encapsulation)</div>
-        <h2>สถาปัตยกรรมแยกชั้น Kernel ออกจาก User Application</h2>
+        <div class="kicker">02 // Architecture</div>
+        <h2>สถาปัตยกรรมแยกชั้น Kernel ออกจาก User App</h2>
         <div class="grid-2">
           <div>
-            <h3>โครงสร้างโฟลเดอร์</h3>
             <pre>e-shell/
-|-- components/eshell/   [OS Microkernel - Untouchable]
-|   |-- include/eshell.hpp   (Public Facade API)
-|   |-- core/                (Shell, Parser, Registry)
-|   |-- commands/            (40+ Built-in Commands)
-|   |-- managers/            (NVS, SPIFFS, Wi-Fi, Web, OTA)
-|-- main/                [Developer Workspace]
-|   |-- main.cpp             (Boot Sequence)
-|   |-- user_app.cpp         (Custom App &amp; Commands)
-|-- docs/installer/      [Mobile/Web One-Click Flasher]
-|-- tools/               [Merged Binary Generators]</pre>
+|-- components/eshell/  [OS Kernel]
+|   |-- include/eshell.hpp (Public API)
+|   |-- core/              (Shell, Parser)
+|   |-- commands/          (40+ Commands)
+|   |-- managers/          (NVS, FS, Wi-Fi, Web)
+|-- main/               [User Workspace]
+|   |-- main.cpp
+|   |-- user_app.cpp    (Custom Commands)
+|-- docs/installer/     [Web Installer]
+|-- tests/ &amp; tools/</pre>
           </div>
           <div>
-            <h3>จุดเด่นทางวิศวกรรม</h3>
             <ul>
-              <li><strong>Strict Encapsulation:</strong> โฟลเดอร์ภายในใช้ <code>PRIV_INCLUDE_DIRS</code> นักพัฒนาภายนอกเห็นเฉพาะ <code>eshell.hpp</code></li>
-              <li><strong>ขยายคำสั่งง่าย:</strong> เพิ่มคำสั่งใหม่ใน <code>user_app.cpp</code> ด้วย <code>eshell::register_command()</code> เพียง 1 บรรทัด</li>
-              <li><strong>Boot Sequencing ที่ถูกต้อง:</strong> รันสคริปต์ <code>/fs/init.esh</code> หลังจากลงทะเบียนคำสั่งของ User App เสร็จแล้ว</li>
-              <li><strong>Thread-Safe Output:</strong> ใช้ Mutex ครอบการพิมพ์ผล ส่งออกได้ทั้ง UART และ HTTP Response Buffer</li>
+              <li><strong>Encapsulation:</strong> ซ่อนโค้ดภายในด้วย <code>PRIV_INCLUDE_DIRS</code></li>
+              <li><strong>Extensibility:</strong> เพิ่มคำสั่งใน <code>user_app.cpp</code> ผ่าน <code>eshell::register_command()</code></li>
+              <li><strong>Boot Order:</strong> รัน <code>/fs/init.esh</code> หลังลงทะเบียนคำสั่งผู้ใช้</li>
+              <li><strong>Task-Isolated Output:</strong> ดักจับผลลัพธ์ Web API แยกตาม Task Handle</li>
             </ul>
           </div>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>E-Shell v1.0.1 Presentation</span>
-        <span>Slide 3 / 7</span>
-      </div>
+      <div class="footer"><span>E-Shell v1.0.1</span><span>3 / 7</span></div>
     </section>
 
-    <!-- SLIDE 4: CORE FEATURES -->
     <section class="slide">
       <div>
-        <div class="slide-kicker">03 // Core Capabilities</div>
-        <h2>ความสามารถหลักของระบบ (40+ Commands &amp; Subsystems)</h2>
+        <div class="kicker">03 // Core Subsystems</div>
+        <h2>ความสามารถหลัก (40+ Commands)</h2>
         <div class="grid-2">
           <div class="box">
             <h3>Hardware &amp; Diagnostics</h3>
             <ul>
-              <li><code>gpio</code>: read / write / toggle / 5kHz PWM</li>
-              <li><code>adc</code>: อ่านแรงดัน 12-bit พร้อม eFuse Calibration</li>
-              <li><code>temp</code>: อ่านอุณหภูมิชิปภายใน ESP32</li>
-              <li><code>i2c scan</code>: ค้นหาอุปกรณ์บนบัส I2C (กำหนดขาได้)</li>
-              <li><code>free</code> / <code>ps</code> / <code>system</code> / <code>uptime</code></li>
+              <li><code>gpio</code>: read, write, toggle, 5kHz PWM</li>
+              <li><code>adc</code>: 12-bit + eFuse Calibration (+ADC2 guard)</li>
+              <li><code>temp</code>: Internal Junction Temperature</li>
+              <li><code>i2c scan</code>: I2C Bus Scanner</li>
+              <li><code>free</code>, <code>ps</code>, <code>system</code>, <code>uptime</code></li>
             </ul>
           </div>
           <div class="box">
-            <h3>Storage, Config &amp; Automation</h3>
+            <h3>Storage, Config &amp; Scripts</h3>
             <ul>
-              <li><strong>SPIFFS VFS (934 KB):</strong> <code>ls</code>, <code>cat</code>, <code>write</code>, <code>append</code>, <code>touch</code>, <code>rm</code>, <code>format</code>, <code>df</code></li>
-              <li><strong>Batch Scripting:</strong> <code>exec</code> / <code>run</code> พร้อมระบบป้องกัน Circular Loop Bomb</li>
-              <li><strong>NVS Persistence:</strong> <code>config set/get/list/del</code></li>
-              <li><strong>SNTP Clock:</strong> ซิงก์เวลาจริงอัตโนมัติเมื่อต่อ Wi-Fi</li>
+              <li>SPIFFS <code>/fs</code> (934 KB): <code>ls</code>, <code>cat</code>, <code>write</code>, <code>rm</code>, <code>df</code></li>
+              <li>Scripting: <code>exec</code> / <code>run</code> + Loop Bomb Guard</li>
+              <li>NVS: <code>config set/get/list/del</code></li>
+              <li>SNTP Clock Sync via Wi-Fi</li>
             </ul>
           </div>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>E-Shell v1.0.1 Presentation</span>
-        <span>Slide 4 / 7</span>
-      </div>
+      <div class="footer"><span>E-Shell v1.0.1</span><span>4 / 7</span></div>
     </section>
 
-    <!-- SLIDE 5: NETWORK, MOBILE & SECURITY -->
     <section class="slide">
       <div>
-        <div class="slide-kicker">04 // Connectivity, Mobile &amp; Security</div>
-        <h2>การเชื่อมต่อไร้สาย การติดตั้งผ่านมือถือ และความปลอดภัย</h2>
+        <div class="kicker">04 // Network, Mobile &amp; Security</div>
+        <h2>เครือข่าย มือถือ และความปลอดภัย</h2>
         <div class="grid-2">
-          <div>
-            <h3>Network &amp; Mobile First</h3>
+          <div class="box">
+            <h3>Network &amp; Mobile</h3>
             <ul>
-              <li><strong>Dual AP + STA Mode:</strong> เชื่อมต่อเราเตอร์พร้อมปล่อย Hotspot (<code>wifi ap</code> ที่ <code>192.168.4.1</code>)</li>
-              <li><strong>Auto-Fallback AP:</strong> หากยังไม่เคยตั้ง Wi-Fi จะเปิด <code>EShell-Setup</code> อัตโนมัติ</li>
-              <li><strong>Web Console &amp; OTA:</strong> ควบคุมผ่านเบราว์เซอร์และอัปเดตไร้สายที่ <code>/ota</code> หรือ <code>/update</code></li>
-              <li><strong>One-Click Web Installer:</strong> แฟลชจากมือถือ Android (USB-OTG) หรือ Chrome ผ่านไฟล์ <code>e-shell-v1.0.1-merged.bin</code></li>
+              <li>Dual AP+STA: <code>wifi ap</code> (<code>192.168.4.1</code>)</li>
+              <li>Auto-Fallback AP (<code>EShell-Setup</code>) เมื่อต่อ STA ไม่ได้</li>
+              <li>Web Console &amp; OTA (<code>/ota</code>, <code>/update</code>)</li>
+              <li>Web Installer &amp; <code>e-shell-v1.0.1-merged.bin</code></li>
             </ul>
           </div>
-          <div>
-            <h3>Security &amp; Hardware Guardrails</h3>
+          <div class="box">
+            <h3>Security &amp; Guardrails</h3>
             <ul>
-              <li><strong>Safety Lock:</strong> คำสั่งเขียน/ลบไฟล์, แก้ NVS, ตั้ง Wi-Fi ถูกบล็อกเมื่อ <code>LOCKED</code> ต้องปลดล็อกด้วย <code>unlock &lt;pass&gt;</code></li>
-              <li><strong>Password Protection:</strong> <code>config list</code> ปิดบังค่าสำคัญด้วย <code>********</code> และ <code>config get</code> บล็อกการอ่านรหัสผ่านขณะ Locked</li>
-              <li><strong>Web API Auth:</strong> ตรวจ Token/Cookie ทุกคำสั่ง ปฏิเสธด้วย HTTP <code>401</code></li>
-              <li><strong>Hardware Pin Guard:</strong> บล็อกขา SPI Flash (6-11) และ Input-Only (34-39)</li>
+              <li>Safety Lock (<code>lock</code> / <code>unlock</code> / <code>passwd</code>)</li>
+              <li>Password Masking + Locked <code>config get</code> guard</li>
+              <li>Web API &amp; OTA Auth (HTTP 401)</li>
+              <li>Pin Guard: บล็อก GPIO 6-11 (Flash) &amp; 34-39 (Input)</li>
             </ul>
           </div>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>E-Shell v1.0.1 Presentation</span>
-        <span>Slide 5 / 7</span>
-      </div>
+      <div class="footer"><span>E-Shell v1.0.1</span><span>5 / 7</span></div>
     </section>
 
-    <!-- SLIDE 6: RESOURCE & BENCHMARKS -->
     <section class="slide">
       <div>
-        <div class="slide-kicker">05 // Hardware Metrics &amp; Stress Verification</div>
-        <h2>การใช้ทรัพยากรจริงและผลการทดสอบบน ESP32 (COM4)</h2>
-        <div class="grid-3">
-          <div class="box">
-            <div class="metric-label">Static RAM Usage</div>
-            <div class="metric">12.1%</div>
-            <div class="metric-label">39,564 / 327,680 bytes</div>
-          </div>
-          <div class="box">
-            <div class="metric-label">Dynamic Free Heap</div>
-            <div class="metric">~205 KB</div>
-            <div class="metric-label">Largest Block: 108 KB</div>
-          </div>
-          <div class="box">
-            <div class="metric-label">Flash Partition Usage</div>
-            <div class="metric">56.9%</div>
-            <div class="metric-label">857,051 / 1,507,328 bytes</div>
-          </div>
-        </div>
-        <table style="margin-top: 18px;">
+        <div class="kicker">05 // Benchmarks &amp; Stress Test</div>
+        <h2>ทรัพยากรจริงและผลการทดสอบบน ESP32</h2>
+        <table>
           <thead>
-            <tr>
-              <th>การทดสอบ (Brutal Chaos &amp; Torture Test)</th>
-              <th>วิธีการทดสอบ</th>
-              <th>ผลลัพธ์</th>
-            </tr>
+            <tr><th>Metric / Test</th><th>Result</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Buffer Overflow &amp; Arg Flood</td>
-              <td>ยิงข้อความ 500 ตัวอักษร และ 60 อาร์กิวเมนต์พร้อม Quote ไม่ปิด</td>
-              <td><strong>PASSED</strong> (Truncate ปลอดภัย)</td>
-            </tr>
-            <tr>
-              <td>Circular Script Stack Bomb</td>
-              <td>สร้างสคริปต์เรียกตัวเองวนซ้ำไม่รู้จบ</td>
-              <td><strong>PASSED</strong> (ตรวจจับและตัดทันที)</td>
-            </tr>
-            <tr>
-              <td>SPIFFS Thrash &amp; Web API Blast</td>
-              <td>สร้าง/ลบ 10 ไฟล์ต่อเนื่อง + ยิง REST API 50 ครั้งติดกัน</td>
-              <td><strong>PASSED</strong> (50/50 สำเร็จ, 0 Errors)</td>
-            </tr>
+            <tr><td>Static RAM / Flash Usage</td><td>12.1% (39,572 B) / 56.9% (857,451 B)</td></tr>
+            <tr><td>Dynamic Free Heap</td><td>~205 KB (Largest Block: 108 KB)</td></tr>
+            <tr><td>Buffer Overflow (500 chars) &amp; Arg Flood (60 args)</td><td>PASSED (Safe Truncation)</td></tr>
+            <tr><td>Circular Script Stack Bomb &amp; SPIFFS Thrashing</td><td>PASSED (Caught &amp; Aborted)</td></tr>
+            <tr><td>Web API Hammering (50 rapid requests)</td><td>PASSED (50/50 OK, 0 Errors)</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="slide-footer">
-        <span>E-Shell v1.0.1 Presentation</span>
-        <span>Slide 6 / 7</span>
-      </div>
+      <div class="footer"><span>E-Shell v1.0.1</span><span>6 / 7</span></div>
     </section>
 
-    <!-- SLIDE 7: QUICK START -->
     <section class="slide">
       <div>
-        <div class="slide-kicker">06 // Quick Start &amp; Summary</div>
-        <h2>เริ่มต้นใช้งาน E-Shell v1.0.1 ได้ทันที</h2>
+        <div class="kicker">06 // Quick Start</div>
+        <h2>เริ่มต้นใช้งาน</h2>
         <div class="grid-2">
           <div>
-            <h3>1. สำหรับนักพัฒนา (Desktop / PlatformIO)</h3>
+            <h3>Desktop (PlatformIO)</h3>
             <pre>git clone https://github.com/9feem/e-shell.git
 cd e-shell
 pio run -t upload
 pio device monitor -b 115200</pre>
-            <h3 style="margin-top: 16px;">2. สำหรับผู้ใช้ทั่วไป (Mobile / Browser)</h3>
-            <pre>1. เปิด docs/installer/index.html ใน Chrome
-2. เสียบ ESP32 ผ่าน USB หรือ USB-OTG (Android)
-3. กด Connect and Install E-Shell (ไฟล์เดียวจบ)</pre>
           </div>
           <div>
-            <h3>3. คำสั่งแรกหลังบูตเครื่อง</h3>
-            <pre>esh:/$ help
-esh:/$ system
-esh:/$ free
-esh:/$ unlock admin
-esh:/$ wifi connect &lt;SSID&gt; &lt;PASSWORD&gt;
-esh:/$ ip
-esh:/$ lock</pre>
-            <p style="margin-top: 14px; font-size: 14px; color: var(--muted);">
-              เอกสารคู่มือฉบับเต็ม: <code>E-Shell_Manual_v1.0.1.pdf</code><br>
-              สถานะโครงการ: Production Ready (Tag <code>v1.0.1</code>)
-            </p>
+            <h3>Mobile / Browser</h3>
+            <pre>1. Open https://9feem.github.io/e-shell/installer/
+2. Connect ESP32 via USB / USB-OTG
+3. Click [ Connect &amp; Install E-Shell ]</pre>
           </div>
         </div>
+        <p style="margin-top: 14px;">Portal: <code>https://9feem.github.io/e-shell/</code> | Manual: <code>docs/E-Shell_Manual_v1.0.1.pdf</code></p>
       </div>
-      <div class="slide-footer">
-        <span>E-Shell Embedded OS v1.0.1 // Thank You</span>
-        <span>Slide 7 / 7</span>
-      </div>
+      <div class="footer"><span>E-Shell v1.0.1 // Ready</span><span>7 / 7</span></div>
     </section>
-
   </div>
 
   <div class="controls">
-    <button id="prevBtn" onclick="changeSlide(-1)">&lt; Prev</button>
-    <span class="counter" id="counter">1 / 7</span>
-    <button id="nextBtn" onclick="changeSlide(1)">Next &gt;</button>
+    <button id="prevBtn" onclick="go(-1)">[ &lt; Prev ]</button>
+    <span id="counter">1 / 7</span>
+    <button id="nextBtn" onclick="go(1)">[ Next &gt; ]</button>
   </div>
 
   <script>
@@ -506,8 +289,7 @@ esh:/$ lock</pre>
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     let idx = 0;
-
-    function showSlide(n) {
+    function show(n) {
       if (n < 0 || n >= slides.length) return;
       slides[idx].classList.remove('active');
       idx = n;
@@ -516,22 +298,12 @@ esh:/$ lock</pre>
       prevBtn.disabled = (idx === 0);
       nextBtn.disabled = (idx === slides.length - 1);
     }
-
-    function changeSlide(delta) {
-      showSlide(idx + delta);
-    }
-
+    function go(d) { show(idx + d); }
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') {
-        e.preventDefault();
-        changeSlide(1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        changeSlide(-1);
-      }
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     });
-
-    showSlide(0);
+    show(0);
   </script>
 </body>
 </html>
