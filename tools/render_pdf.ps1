@@ -1,8 +1,9 @@
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Get-Location }
-$htmlPath = Join-Path $scriptDir "E-Shell_Manual_v1.0.1.html"
-$pdfPath = Join-Path $scriptDir "E-Shell_Manual_v1.0.1.pdf"
+$repoRoot = Resolve-Path (Join-Path $scriptDir "..")
+$htmlPath = Join-Path $repoRoot "docs\E-Shell_Manual_v1.0.1.html"
+$pdfPath = Join-Path $repoRoot "docs\E-Shell_Manual_v1.0.1.pdf"
 
 if (Test-Path $pdfPath) {
     Remove-Item -Force $pdfPath

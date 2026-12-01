@@ -188,6 +188,10 @@ E-Shell cleanly separates the **OS Kernel (`components/eshell/`)** from your **A
 * `main/user_app.cpp`  : **Write your project code here!** (Register commands, tasks, sensor drivers).
 * `main/user_app.hpp`  : User application declarations.
 * `main/main.cpp`      : System entrypoint calling `eshell::init()`, `user_app_init()`, and `eshell::start()`.
+* `docs/`              : Manuals (`E-Shell_Manual_v1.0.1.pdf`), presentation slides, and Web Installer (`docs/installer/`).
+* `tests/`             : Automated hardware audit, stress, and chaos test scripts.
+* `tools/`             : Binary merger and documentation build scripts.
+* `examples/`          : Extension templates and `.esh` batch diagnostics scripts.
 
 ### Example: Adding a Custom Command in `main/user_app.cpp`
 ```cpp

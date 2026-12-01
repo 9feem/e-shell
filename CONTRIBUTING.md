@@ -51,8 +51,8 @@ Before submitting a Pull Request:
 1. Verify compilation: `pio run` (must pass with 0 errors).
 2. Execute automated hardware stress and chaos tests:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File test_chaos_brutal.ps1
-   powershell -ExecutionPolicy Bypass -File verify_full_system.ps1
+   powershell -ExecutionPolicy Bypass -File tests\test_chaos_brutal.ps1
+   powershell -ExecutionPolicy Bypass -File tests\verify_full_system.ps1
    ```
 
 ---
