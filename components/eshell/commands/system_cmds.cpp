@@ -252,7 +252,12 @@ int SystemCommands::cmd_adc(int argc, char** argv) {
     adc_oneshot_del_unit(handle);
 
     if (err != ESP_OK) {
-        printf("ADC read error: %s\r\n", esp_err_to_name(err));
+        if (unit == ADC_UNIT_2 && (err == ESP_ERR_TIMEOUT || err == ESP_ERR_INVALID_STATE)) {
+            printf("\033[1;31mError: ADC2 (GPIO %d) is unavailable while Wi-Fi is active.\033[0m\r\n", pin);
+            printf("Use ADC1 pins instead: 32, 33, 34, 35, 36, 39.\r\n");
+        } else {
+            printf("ADC read error: %s\r\n", esp_err_to_name(err));
+        }
         return -1;
     }
 

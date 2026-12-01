@@ -99,6 +99,7 @@ E-Shell v1.0.1 สามารถนำไปใช้เป็นโครง�
 
 แหล่งข้อมูลเพิ่มเติมและซอร์สโค้ด (Open Source):
 - GitHub Repository : https://github.com/9feem/e-shell (Release v1.0.1)
-- คู่มือฉบับเต็ม        : E-Shell_Manual_v1.0.1.pdf
-- สไลด์นำเสนอ        : E-Shell_Presentation_v1.0.1.html
+- เว็บไซต์และตัวติดตั้ง : https://9feem.github.io/e-shell/
+- คู่มือฉบับเต็ม        : docs/E-Shell_Manual_v1.0.1.pdf
+- สไลด์นำเสนอ        : docs/E-Shell_Presentation_v1.0.1.html
 ================================================================================

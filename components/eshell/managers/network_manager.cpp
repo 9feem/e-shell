@@ -21,6 +21,8 @@ namespace eshell {
 bool NetworkManager::initialized_ = false;
 bool NetworkManager::connected_ = false;
 bool NetworkManager::ap_active_ = false;
+bool NetworkManager::manual_disconnect_ = false;
+int NetworkManager::sta_retry_count_ = 0;
 void* NetworkManager::sta_netif_ = nullptr;
 void* NetworkManager::ap_netif_ = nullptr;
 
@@ -40,8 +42,18 @@ static const char* authmode_to_str(wifi_auth_mode_t authmode) {
 void NetworkManager::event_handler(void* arg, const char* event_base, int32_t event_id, void* event_data) {
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         connected_ = false;
+        if (!manual_disconnect_) {
+            sta_retry_count_++;
+            if (sta_retry_count_ <= 2) {
+                esp_wifi_connect();
+            } else if (!ap_active_) {
+                printf("[Wi-Fi] Station connection failed after retries. Starting fallback SoftAP...\r\n");
+                start_ap("EShell-Setup", "");
+            }
+        }
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         connected_ = true;
+        sta_retry_count_ = 0;
         // Start NTP Clock Synchronization
         TimeManager::init_sntp();
         // Start Web Terminal automatically as soon as IP is assigned
@@ -212,6 +224,8 @@ bool NetworkManager::connect(const char* ssid, const char* password) {
         strncpy((char*)wifi_cfg.sta.password, password, sizeof(wifi_cfg.sta.password) - 1);
     }
 
+    manual_disconnect_ = false;
+    sta_retry_count_ = 0;
     esp_wifi_disconnect();
     esp_wifi_set_config(WIFI_IF_STA, &wifi_cfg);
     esp_wifi_connect();
@@ -232,6 +246,7 @@ bool NetworkManager::connect(const char* ssid, const char* password) {
 
 bool NetworkManager::disconnect() {
     init();
+    manual_disconnect_ = true;
     esp_wifi_disconnect();
     connected_ = false;
     printf("Wi-Fi disconnected.\r\n");
@@ -240,6 +255,7 @@ bool NetworkManager::disconnect() {
 
 bool NetworkManager::clear_credentials() {
     init();
+    manual_disconnect_ = true;
     wifi_config_t empty_cfg = {};
     esp_wifi_disconnect();
     esp_wifi_set_config(WIFI_IF_STA, &empty_cfg);
