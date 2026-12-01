@@ -13,17 +13,27 @@
       font-size: 14px;
       line-height: 1.6;
       padding: 24px 18px;
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
     }
     h1, h2 { color: #fff; font-weight: normal; text-transform: uppercase; }
     h1 { font-size: 18px; border-bottom: 1px solid #444; padding-bottom: 8px; margin-bottom: 6px; }
     h2 { font-size: 14px; border-bottom: 1px solid #222; padding-bottom: 4px; margin: 22px 0 10px 0; }
     .sub { color: #888; font-size: 12px; margin-bottom: 18px; }
-    ol { padding-left: 20px; }
+    ol, ul { padding-left: 20px; }
     li { margin-bottom: 6px; }
     code { color: #fff; background: #111; padding: 1px 5px; border: 1px solid #333; }
+    pre {
+      background: #0a0a0a;
+      border: 1px solid #333;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #ddd;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
     .box { border: 1px solid #444; padding: 18px; margin: 16px 0; }
+    .warn { border: 1px solid #555; padding: 12px 14px; margin-top: 14px; font-size: 13px; color: #fff; background: #0a0a0a; }
     esp-web-install-button button {
       background: #000;
       color: #fff;
@@ -38,8 +48,8 @@
       background: #fff;
       color: #000;
     }
-    a { color: #ccc; text-decoration: none; border-bottom: 1px solid #555; }
-    a:hover { color: #fff; }
+    a { color: #fff; text-decoration: none; border-bottom: 1px solid #555; }
+    a:hover { background: #fff; color: #000; }
     .footer { margin-top: 28px; border-top: 1px solid #333; padding-top: 10px; font-size: 12px; color: #666; }
   </style>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
@@ -49,19 +59,30 @@
   <div class="sub">Direct Web Serial Flasher | Document ID: ES-INS-001</div>
 
   <div class="box">
-    <p style="margin-bottom: 14px;">Connect ESP32 via USB (PC) or USB-OTG (Android Chrome) and press Install:</p>
+    <p style="margin-bottom: 14px;">Desktop Chrome / Edge: Connect ESP32 via USB data cable and press Install:</p>
     <esp-web-install-button manifest="manifest.json">
       <button slot="activate">[ Connect &amp; Install E-Shell ]</button>
-      <span slot="unsupported">Web Serial is not supported in this browser. Use Chrome or Edge on Desktop/Android.</span>
+      <span slot="unsupported">Web Serial is not supported in this browser. Use Desktop Chrome/Edge or flash the merged binary below.</span>
       <span slot="not-allowed">Serial port access denied.</span>
     </esp-web-install-button>
+
+    <div class="warn">
+      <strong>STUCK ON "CONNECTING"?</strong><br>
+      1. Close any other Serial Monitor (PlatformIO, PuTTY, Arduino IDE) using the COM port.<br>
+      2. Hold the <strong>BOOT</strong> button on your ESP32 board, press <strong>EN/RST</strong> once (or click Connect while holding BOOT), and release BOOT once flashing starts.
+    </div>
   </div>
 
-  <h2>Instructions</h2>
+  <h2>Alternative: Offline / Android USB-OTG Flash (Offset 0x0)</h2>
+  <p>For Android smartphones (using ESP32 Flasher app via USB-OTG) or manual PC flashing:</p>
+  <p style="margin-top: 8px;">[ <a href="e-shell-v1.0.1-merged.bin" download>Download e-shell-v1.0.1-merged.bin (902 KB)</a> ]</p>
+  <pre>esptool --chip esp32 -b 460800 write-flash 0x0 e-shell-v1.0.1-merged.bin</pre>
+
+  <h2>First Boot Instructions</h2>
   <ol>
     <li>Target: ESP32 DevKit V1 (ESP32-D0WD-V3, 4MB Flash).</li>
-    <li>Browser: Chrome, Edge, or Brave (Desktop or Android with USB-OTG data cable).</li>
-    <li>First boot: Connect to Wi-Fi <code>EShell-Setup</code> and open <code>http://192.168.4.1</code> (default password: <code>admin</code>).</li>
+    <li>After flashing, press <strong>EN/RST</strong> on the board.</li>
+    <li>Connect to Wi-Fi <code>EShell-Setup</code> and open <code>http://192.168.4.1</code> (default password: <code>admin</code>).</li>
   </ol>
 
   <div class="footer">
