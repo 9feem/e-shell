@@ -134,8 +134,8 @@ clear                   # Clear terminal display (alias: cls)
 reboot                  # Perform clean software CPU reset (alias: reset)
 
 # Safety Lock & Configuration
-lock                    # Enable write-protection on NVS, Wi-Fi, and Flash storage
-unlock <password>       # Disable write-protection (default password: admin)
+lock                    # Enable write-protection (prompt: esh:/$ in green)
+unlock <password>       # Disable write-protection (prompt: esh:/# in red; default: admin)
 passwd <new_password>   # Change unified system and web console password (requires unlock)
 config get <key>        # Retrieve stored persistent configuration from NVS
 config set <key> <val>  # Store persistent configuration in NVS (requires unlock)

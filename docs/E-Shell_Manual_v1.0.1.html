@@ -112,7 +112,7 @@
   <div class="header-title">E-SHELL OPERATING SYSTEM & MICROKERNEL RUNTIME</div>
   <div class="header-meta">
     Document ID: ES-MAN-001 | Version: 1.0.1 (Release) | Author: LUFFI.H | Target: ESP32 DevKit V1 (ESP32-D0WD-V3, 240MHz, 4MB Flash)<br>
-    Architecture: FreeRTOS Preemptive Multitasking | Memory: Static RAM 12.1% (~39.5 KB), App Flash 57.0% (~859 KB in 1.5MB OTA Partition)<br>
+    Architecture: FreeRTOS Preemptive Multitasking | Memory: Static RAM 12.1% (~39.5 KB), App Flash 57.1% (~860 KB in 1.5MB OTA Partition)<br>
     Storage: SPIFFS 1MB (/fs) + NVS (4KB) | Communication: Serial UART (115200 8N1) & HTTP Web Console (Port 80)
   </div>
 </div>
@@ -392,12 +392,15 @@ Type 'unlock &lt;password&gt;' to enable file editing.
 esh:/$ unlock admin
 [UNLOCKED] System write-protection disabled. You can now modify configuration and files.
 
-esh:/$ passwd mynewpass
+esh:/# passwd mynewpass
 [SUCCESS] System and Web Console password updated successfully.
 
-esh:/$ lock
+esh:/# lock
 [LOCKED] System write-protection enabled. Configuration and storage are protected.
 </pre>
+<p>
+<strong>หมายเหตุการแสดงผล Prompt:</strong> ระบบใช้มาตรฐาน UNIX/Linux โดยแสดง <code>esh:/$</code> (สีเขียว) เมื่ออยู่ในสถานะ <code>LOCKED</code> และสลับเป็น <code>esh:/#</code> (สีแดง) อัตโนมัติทันทีเมื่อ <code>UNLOCKED</code> ทั้งบน Serial และ Web Console
+</p>
 
 <h2>4. การทำงานของระบบควบคุมฮาร์ดแวร์ (Hardware Peripherals)</h2>
 
