@@ -115,7 +115,7 @@ static const char HTML_PAGE[] = R"rawliteral(
 Type 'help' for available system commands.
 </div>
       <div id="cmd-line">
-        <span class="prompt">esh:/$</span>
+        <span class="prompt" id="prmt">esh:/$</span>
         <input type="text" id="in" autofocus autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
       </div>
     </div>
@@ -127,13 +127,33 @@ Type 'help' for available system commands.
     const pInp = document.getElementById('pass');
     const lBox = document.getElementById('login-box');
     const mTerm = document.getElementById('main-term');
+    const prmt = document.getElementById('prmt');
     const err = document.getElementById('err');
-    let hist = [], hIdx = -1;
+    let hist = [], hIdx = -1, isLocked = true;
+
+    function curPrompt() { return isLocked ? 'esh:/$' : 'esh:/#'; }
+    function updatePromptUI(locked) {
+      isLocked = locked;
+      prmt.textContent = curPrompt();
+      prmt.style.color = isLocked ? '#00ff66' : '#ff5555';
+    }
+
+    async function syncLockState() {
+      try {
+        const token = sessionStorage.getItem('esh_token') || '';
+        const r = await fetch('/api/cmd?c=&auth=' + encodeURIComponent(token), {
+          headers: { 'X-Auth-Token': token }
+        });
+        const lockHdr = r.headers.get('X-Lock-State');
+        if (lockHdr !== null) updatePromptUI(lockHdr === '1');
+      } catch (ex) {}
+    }
 
     function checkAuth() {
       if (sessionStorage.getItem('esh_auth') === '1') {
         lBox.style.display = 'none';
         mTerm.style.display = 'flex';
+        syncLockState();
         inp.focus();
       } else {
         lBox.style.display = 'block';
@@ -166,7 +186,7 @@ Type 'help' for available system commands.
     function pr(s) { t.textContent += clean(s); t.scrollTop = t.scrollHeight; }
 
     async function exec(cmd) {
-      if (!cmd.trim()) { pr('\nesh:/$ '); return; }
+      if (!cmd.trim()) { pr('\n' + curPrompt() + ' '); return; }
       const c = cmd.trim();
       if (c === 'clear' || c === 'cls') {
         hist.push(cmd); hIdx = hist.length;
@@ -174,7 +194,7 @@ Type 'help' for available system commands.
         return;
       }
       hist.push(cmd); hIdx = hist.length;
-      pr('\nesh:/$ ' + cmd + '\n');
+      pr('\n' + curPrompt() + ' ' + cmd + '\n');
       inp.value = ''; inp.disabled = true;
       try {
         const token = sessionStorage.getItem('esh_token') || '';
@@ -188,6 +208,8 @@ Type 'help' for available system commands.
           checkAuth();
           return;
         }
+        const lockHdr = r.headers.get('X-Lock-State');
+        if (lockHdr !== null) updatePromptUI(lockHdr === '1');
         const out = await r.text();
         pr(out);
       } catch (e) {
@@ -476,6 +498,7 @@ static esp_err_t cmd_get_handler(httpd_req_t *req) {
         }
     }
 
+    httpd_resp_set_hdr(req, "X-Lock-State", ConfigManager::is_locked() ? "1" : "0");
     httpd_resp_set_type(req, "text/plain");
     httpd_resp_send(req, captured_output.c_str(), captured_output.length());
     return ESP_OK;

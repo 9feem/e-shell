@@ -75,10 +75,19 @@ void Shell::print_banner() {
 }
 
 void Shell::print_prompt() {
-    std::string p = ConfigManager::get_string("prompt", ESH_DEFAULT_PROMPT);
-    write("\033[1;32m");
-    write(p.c_str());
-    write("\033[0m");
+    bool locked = ConfigManager::is_locked();
+    std::string custom = ConfigManager::get_string("prompt", "");
+    if (!custom.empty()) {
+        write(locked ? "\033[1;32m" : "\033[1;31m");
+        write(custom.c_str());
+        write("\033[0m");
+        return;
+    }
+    if (locked) {
+        write("\033[1;32mesh:/$ \033[0m");
+    } else {
+        write("\033[1;31mesh:/# \033[0m");
+    }
 }
 
 void Shell::write(const char* str) {

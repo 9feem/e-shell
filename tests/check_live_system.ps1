@@ -18,7 +18,7 @@ try {
         while ((Get-Date) -lt $deadline) {
             if ($port.BytesToRead -gt 0) {
                 $out += $port.ReadExisting()
-                if ($out -match "esh:/\$\s*$") { break }
+                if ($out -match "esh:/[\$#]\s*$") { break }
             }
             Start-Sleep -Milliseconds 50
         }

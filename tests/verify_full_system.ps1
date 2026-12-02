@@ -11,7 +11,7 @@ function Run-Command($port, $cmd, $timeoutSec = 5) {
         if ($port.BytesToRead -gt 0) {
             $chunk = $port.ReadExisting()
             $output += $chunk
-            if ($output -match "esh:/\$\s*$" -or $output -match "e-shell>\s*$") {
+            if ($output -match "esh:/[\$#]\s*$" -or $output -match "e-shell>\s*$") {
                 break
             }
         }
